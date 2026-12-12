@@ -1,0 +1,217 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Our Little Private World</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=EB+Garamond&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#c99a9a;--paper:#fbf3e4;--ink:#4a2f33;--seal:#8e3b4a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.15rem/1.6 'EB Garamond',Georgia,serif;padding:24px 14px}
+main{max-width:34rem;margin:auto}
+h1,h2{font-family:'Dancing Script',cursive;text-align:center;margin:.2em 0;line-height:1.2}
+.paper{background:var(--paper);padding:26px 22px;margin:18px 0;box-shadow:0 8px 24px #4a2f3340;border-top:10px solid transparent;border-image:repeating-linear-gradient(135deg,var(--seal) 0 14px,var(--paper) 14px 24px,#6d7f99 24px 38px,var(--paper) 38px 48px) 10 0 0}
+.letter{white-space:pre-wrap;overflow-wrap:anywhere}
+input,textarea,button{font:inherit;width:100%;padding:10px;margin:6px 0;border:1px solid var(--seal);background:#fffaf0;color:var(--ink)}
+button{background:var(--seal);color:#fff;cursor:pointer}
+button.quiet{background:none;color:var(--ink)}
+summary{cursor:pointer;padding:8px 0}
+[hidden]{display:none!important}
+select{font:inherit;width:100%;padding:8px;margin:4px 0;border:1px solid var(--seal);background:#fffaf0;color:var(--ink)}
+label.pick{display:inline-block;margin:6px 14px 6px 0}label.pick input,label.tick input{width:auto;margin-right:6px}
+.tabs{display:flex;gap:8px}.tabs button[aria-pressed=false]{background:#fffaf0;color:var(--ink)}
+.card{border-top:1px solid var(--seal);padding:12px 0}.card h3{margin:0;font-size:1.2rem}.meta{font-size:.95rem;opacity:.75;margin:0}
+.card img,#thumbs img{max-width:100%;display:block;margin:8px 0}#thumbs img{max-width:120px}
+</style></head><body><main>
+<h1>Our Little Private World ♡</h1>
+<form id="login" class="paper"><p>A little love, every single day.</p>
+<input id="pw" type="password" placeholder="Our password" aria-label="Password" required autocomplete="current-password">
+<button>Open the envelope</button><p id="msg" role="status"></p></form>
+<div id="app" hidden>
+<div class="tabs"><button type="button" id="toLetters" aria-pressed="true">Letters</button><button type="button" id="toBook" aria-pressed="false">Memory book</button></div>
+<div id="lettersView">
+<article class="paper"><h2>Today’s little letter</h2><p id="today" class="letter"></p></article>
+<section class="paper"><h2>Just between us</h2><div id="archive"></div></section>
+<section id="admin" class="paper" hidden><h2>Letter desk</h2>
+<form id="edit"><input id="day" type="date" required aria-label="Date">
+<textarea id="body" rows="8" required placeholder="Write your letter" aria-label="Letter"></textarea>
+<button>Save letter</button><button type="button" id="cancel" class="quiet">Clear</button></form>
+<p id="note" role="status"></p><div id="all"></div></section>
+</div>
+<section id="book" class="paper" hidden><h2>Our Memory Book</h2>
+<div class="tabs"><button type="button" id="tabMem" aria-pressed="true">Memories</button><button type="button" id="tabPlan" aria-pressed="false">Our Plans</button></div>
+<form id="mform" hidden>
+<textarea id="story" rows="5" required placeholder="Write it as it happened…" aria-label="Memory"></textarea>
+<label class="pick"><input type="radio" name="vis" value="me" checked>Only me</label><label class="pick"><input type="radio" name="vis" value="us">Shared with us</label>
+<details id="more"><summary>Add details or photos</summary>
+<input id="title" placeholder="Title (optional)" aria-label="Title">
+<input id="when" type="date" aria-label="Date, if known">
+<select id="cat" aria-label="Category"><option>Our Memories</option><option>Our Story</option><option>Little Details</option><option>Inside Jokes</option><option>Future Plans</option><option>Promises</option><option>Our Growth</option></select><select id="stat" aria-label="Status"><option>Happened</option><option>Planned</option><option>Ongoing</option><option>Milestone</option></select>
+<input id="tags" placeholder="Tags, separated by commas" aria-label="Tags">
+<label class="tick"><input type="checkbox" id="pin">Pin to the top</label>
+<input id="files" type="file" accept="image/*" multiple aria-label="Photos"><div id="thumbs"></div></details>
+<button id="msave">Save memory</button><button type="button" id="mclear" class="quiet">Clear</button></form>
+<p id="mnote" role="status"></p>
+<input id="q" type="search" placeholder="Search memories" aria-label="Search">
+<select id="fcat" aria-label="Filter by category"><option value="">All categories</option><option>Our Memories</option><option>Our Story</option><option>Little Details</option><option>Inside Jokes</option><option>Future Plans</option><option>Promises</option><option>Our Growth</option></select>
+<select id="fstat" aria-label="Filter by status"><option value="">All statuses</option><option>Happened</option><option>Ongoing</option><option>Milestone</option></select>
+<select id="sort" aria-label="Order"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+<div id="cards"></div></section>
+<button id="out" class="quiet">Close the envelope</button>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Memory book. Privacy is enforced by the database, not by this page.
+(()=>{
+const g=id=>document.getElementById(id), BUCKET="memory-photos", urls={};
+let all=[], admin=false, plans=false, edit=null, keep=[];
+const say=t=>g("mnote").textContent=t;
+const make=(tag,text,cls)=>{const e=document.createElement(tag); if(text) e.textContent=text; if(cls) e.className=cls; return e;};
+window.loadBook=async isAdmin=>{
+  admin=isAdmin; g("mform").hidden=!admin;
+  const {data,error}=await db.from("memories").select("*");
+  if(error) return say("Couldn’t fetch memories. Refresh to try again.");
+  all=data; draw();
+};
+function view(book){ g("book").hidden=!book; g("lettersView").hidden=book;
+  g("toBook").setAttribute("aria-pressed",book); g("toLetters").setAttribute("aria-pressed",!book); }
+g("toBook").onclick=()=>view(true); g("toLetters").onclick=()=>view(false);
+function tab(p){ plans=p; g("tabPlan").setAttribute("aria-pressed",p); g("tabMem").setAttribute("aria-pressed",!p);
+  g("fstat").hidden=p; if(!edit) g("stat").value=p?"Planned":"Happened"; if(!edit) g("cat").value=p?"Future Plans":"Our Memories"; draw(); }
+g("tabMem").onclick=()=>tab(false); g("tabPlan").onclick=()=>tab(true);
+["q","fcat","fstat","sort"].forEach(i=>g(i).oninput=draw);
+g("cat").onchange=()=>{ if(g("cat").value==="Future Plans") g("stat").value="Planned"; };
+
+async function photo(path){
+  if(!urls[path]){ const {data}=await db.storage.from(BUCKET).download(path); if(!data) return null; urls[path]=URL.createObjectURL(data); }
+  const i=new Image(); i.src=urls[path]; i.alt="Memory photo"; return i;
+}
+function draw(){
+  const q=g("q").value.trim().toLowerCase(), c=g("fcat").value, st=plans?"":g("fstat").value, dir=g("sort").value==="new"?-1:1;
+  const when=m=>m.happened_on||m.created_at.slice(0,10);
+  const list=all.filter(m=>(m.status==="Planned")===plans && (!c||m.category===c) && (!st||m.status===st) &&
+      (!q||[m.title,m.story,...m.tags].join(" ").toLowerCase().includes(q)))
+    .sort((a,b)=>(b.pinned-a.pinned)||dir*when(a).localeCompare(when(b)));
+  g("cards").replaceChildren(...list.map(card));
+  if(!list.length) g("cards").append(make("p",all.length?"Nothing here yet, or nothing matches.":"Nothing here yet."));
+}
+function card(m){
+  const d=make("div",null,"card");
+  d.append(make("h3",(m.pinned?"📌 ":"")+(m.title||m.story.split(/\s+/).slice(0,6).join(" ")+"…")));
+  d.append(make("p",[m.happened_on||"Date not set",m.category,m.status,admin?(m.shared?"Shared with us":"Only me"):null,...m.tags.map(t=>"#"+t)].filter(Boolean).join(" · "),"meta"));
+  d.append(make("p",m.story,"letter"));
+  if(m.photos.length){ const b=make("button","Show photos ("+m.photos.length+")","quiet"); b.type="button";
+    b.onclick=async()=>{ b.disabled=true; const imgs=await Promise.all(m.photos.map(photo)); b.replaceWith(...imgs.map(i=>i||make("p","A photo couldn’t load."))); };
+    d.append(b); }
+  if(admin){
+    const e=make("button","Edit"), x=make("button","Delete","quiet");
+    e.onclick=()=>open_(m);
+    x.onclick=async()=>{ if(x.textContent==="Delete"){x.textContent="Tap again to delete forever";return;}
+      const {error}=await db.from("memories").delete().eq("id",m.id);
+      if(error) return say("Not deleted: "+error.message);
+      if(m.photos.length) await db.storage.from(BUCKET).remove(m.photos);
+      if(edit&&edit.id===m.id) reset(); say("Deleted."); loadBook(admin); };
+    if(m.status==="Planned"){ const w=make("button","We did this");
+      w.onclick=()=>{ open_(m); g("stat").value="Happened"; if(m.category==="Future Plans") g("cat").value="Our Memories"; say("Add the date if you know it, then press Save."); };
+      d.append(w); }
+    d.append(e,x);
+  }
+  return d;
+}
+async function thumbs(){
+  g("thumbs").replaceChildren();
+  for(const p of keep){ const w=make("div"), b=make("button","Remove this photo","quiet"), i=await photo(p); b.type="button";
+    b.onclick=()=>{ keep=keep.filter(k=>k!==p); w.remove(); }; if(i) w.append(i); w.append(b); g("thumbs").append(w); }
+}
+function open_(m){
+  edit=m; keep=[...m.photos]; g("files").value="";
+  g("story").value=m.story; g("title").value=m.title||""; g("when").value=m.happened_on||""; g("cat").value=m.category; g("stat").value=m.status;
+  g("tags").value=m.tags.join(", "); g("pin").checked=m.pinned; document.querySelector(`[name=vis][value=${m.shared?"us":"me"}]`).checked=true;
+  g("more").open=true; say("Editing this memory."); thumbs(); g("mform").scrollIntoView();
+}
+function reset(){ edit=null; keep=[]; g("mform").reset(); g("thumbs").replaceChildren(); g("more").open=false;
+  if(plans){ g("stat").value="Planned"; g("cat").value="Future Plans"; } }
+g("mclear").onclick=()=>{ reset(); say(""); };
+// Shrinks the photo and drops hidden data such as location.
+async function shrink(file){
+  const u=URL.createObjectURL(file), i=new Image(); i.src=u; await i.decode();
+  const k=Math.min(1,1600/Math.max(i.width,i.height)), c=document.createElement("canvas");
+  c.width=Math.round(i.width*k); c.height=Math.round(i.height*k); c.getContext("2d").drawImage(i,0,0,c.width,c.height); URL.revokeObjectURL(u);
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("photo")),"image/jpeg",.85));
+}
+g("mform").onsubmit=async ev=>{
+  ev.preventDefault(); g("msave").disabled=true; say("Saving…");
+  const id=edit?edit.id:crypto.randomUUID(), added=[];
+  try{
+    for(const f of g("files").files){ const path=id+"/"+crypto.randomUUID()+".jpg";
+      const {error}=await db.storage.from(BUCKET).upload(path,await shrink(f),{contentType:"image/jpeg"}); if(error) throw error; added.push(path); }
+    let status=g("stat").value; if(g("cat").value==="Future Plans"&&status==="Happened") status="Planned";
+    const row={story:g("story").value.trim(), title:g("title").value.trim()||null, happened_on:g("when").value||null, category:g("cat").value, status,
+      tags:g("tags").value.split(",").map(t=>t.trim()).filter(Boolean), pinned:g("pin").checked,
+      shared:document.querySelector("[name=vis]:checked").value==="us", photos:[...keep,...added]};
+    const t=db.from("memories");
+    const {data,error}=await (edit?t.update(row).eq("id",id):t.insert({id,...row})).select("id");
+    if(error||!data.length) throw error||new Error("not saved");
+    const gone=edit?edit.photos.filter(p=>!keep.includes(p)):[]; if(gone.length) await db.storage.from(BUCKET).remove(gone);
+    reset(); say("Saved ♡"); loadBook(admin);
+  }catch(err){ if(added.length) await db.storage.from(BUCKET).remove(added); say("Not saved. Your words are still here; try again. ("+err.message+")"); }
+  g("msave").disabled=false;
+};
+})();
+</script>
+<script>
+// Paste your two values from Supabase (Project Settings > API). Use the public "anon" key only.
+const URL_ = "https://ufwwwyncomizaouimksz.supabase.co", KEY = "sb_publishable_1-ymJDESETOdU0_-gNAK0w_jWSNWE7e";
+const US = "us@littleworld.example", ADMIN = "admin@littleworld.example";
+const $ = id => document.getElementById(id);
+const today = () => new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"});
+let db, editing = null; // date of the letter being edited
+$("cancel").onclick=()=>{ editing=null; $("edit").reset(); $("note").textContent=""; };
+try { db = supabase.createClient(URL_, KEY); }
+catch { $("msg").textContent = "Setup needed: add your Supabase URL and key in index.html."; }
+
+$("login").onsubmit = async e => {
+  e.preventDefault(); if(!db) return;
+  for (const email of [US, ADMIN]) {
+    const {error} = await db.auth.signInWithPassword({email, password:$("pw").value});
+    if (!error) { $("pw").value=""; return show(); }
+  }
+  $("msg").textContent = "That didn’t open it. Check the password and your connection.";
+};
+$("out").onclick = async () => { await db.auth.signOut(); location.reload(); };
+
+function item(l, admin){
+  const d=document.createElement("details"), s=document.createElement("summary"), p=document.createElement("p");
+  s.textContent = l.day + (admin && l.day>today() ? " (upcoming)" : "");
+  p.className="letter"; p.textContent=l.body; d.append(s,p);
+  if(admin){
+    const e=document.createElement("button"), x=document.createElement("button");
+    e.textContent="Edit"; x.textContent="Delete"; x.className="quiet";
+    e.onclick=()=>{ editing=l.day; $("note").textContent="Editing the letter for "+l.day; $("day").value=l.day; $("body").value=l.body; $("edit").scrollIntoView(); };
+    x.onclick=async()=>{ if(x.textContent==="Delete"){x.textContent="Tap again to delete";return;}
+      const {error}=await db.from("letters").delete().eq("day",l.day);
+      $("note").textContent=error?error.message:"Deleted."; show(); };
+    d.append(e,x);
+  }
+  return d;
+}
+async function show(){
+  const {data:{session}}=await db.auth.getSession(); if(!session) return;
+  const isAdmin=session.user.email===ADMIN;
+  const {data,error}=await db.from("letters").select("day,body").order("day",{ascending:false});
+  $("login").hidden=true; $("app").hidden=false; $("admin").hidden=!isAdmin;
+  if(error){ $("today").textContent="Couldn’t fetch the letters. Refresh to try again."; return; }
+  const t=today(), now=data.find(l=>l.day===t);
+  $("today").textContent=now?now.body:"No letter for today yet.";
+  $("archive").replaceChildren(...data.filter(l=>l.day<t).map(l=>item(l)));
+  loadBook(isAdmin);
+  if(isAdmin) $("all").replaceChildren(...[...data].reverse().map(l=>item(l,true)));
+}
+$("edit").onsubmit=async e=>{
+  e.preventDefault();
+  const row={day:$("day").value,body:$("body").value}, t=db.from("letters");
+  const {data,error}=await (editing ? t.update(row).eq("day",editing) : t.insert(row)).select("day");
+  if(error){ $("note").textContent = error.code==="23505" ? "That date already has a letter. Nothing was changed. Pick another date, or press Edit on that letter." : "Not saved: "+error.message; return; }
+  if(!data.length){ $("note").textContent="Not saved. Copy your text, refresh and try again."; return; }
+  editing=null; $("note").textContent="Saved."; $("edit").reset(); show();
+};
+if(db) show();
+</script></body></html>
