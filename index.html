@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Our Little Private World</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=EB+Garamond&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#c99a9a;--paper:#fbf3e4;--ink:#4a2f33;--seal:#8e3b4a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.15rem/1.6 'EB Garamond',Georgia,serif;padding:24px 14px}
+main{max-width:34rem;margin:auto}
+h1,h2{font-family:'Dancing Script',cursive;text-align:center;margin:.2em 0;line-height:1.2}
+.paper{background:var(--paper);padding:26px 22px;margin:18px 0;box-shadow:0 8px 24px #4a2f3340;border-top:10px solid transparent;border-image:repeating-linear-gradient(135deg,var(--seal) 0 14px,var(--paper) 14px 24px,#6d7f99 24px 38px,var(--paper) 38px 48px) 10 0 0}
+.letter{white-space:pre-wrap;overflow-wrap:anywhere}
+input,textarea,button{font:inherit;width:100%;padding:10px;margin:6px 0;border:1px solid var(--seal);background:#fffaf0;color:var(--ink)}
+button{background:var(--seal);color:#fff;cursor:pointer}
+button.quiet{background:none;color:var(--ink)}
+summary{cursor:pointer;padding:8px 0}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Our Little Private World ♡</h1>
+<form id="login" class="paper"><p>A little love, every single day.</p>
+<input id="pw" type="password" placeholder="Our password" aria-label="Password" required autocomplete="current-password">
+<button>Open the envelope</button><p id="msg" role="status"></p></form>
+<div id="app" hidden>
+<article class="paper"><h2>Today’s little letter</h2><p id="today" class="letter"></p></article>
+<section class="paper"><h2>Just between us</h2><div id="archive"></div></section>
+<section id="admin" class="paper" hidden><h2>Letter desk</h2>
+<form id="edit"><input id="day" type="date" required aria-label="Date">
+<textarea id="body" rows="8" required placeholder="Dear you," aria-label="Letter"></textarea>
+<button>Save letter</button></form>
+<p id="note" role="status"></p><div id="all"></div></section>
+<button id="out" class="quiet">Close the envelope</button>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Paste your two values from Supabase (Project Settings > API). Use the public "anon" key only.
+const URL_ = "https://ufwwwyncomizaouimksz.supabase.co", KEY = "sb_publishable_1-ymJDESETOdU0_-gNAK0w_jWSNWE7e";
+const US = "us@littleworld.example", ADMIN = "admin@littleworld.example";
+const $ = id => document.getElementById(id);
+const today = () => new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"});
+let db;
+try { db = supabase.createClient(URL_, KEY); }
+catch { $("msg").textContent = "Setup needed: add your Supabase URL and key in index.html."; }
+
+$("login").onsubmit = async e => {
+  e.preventDefault(); if(!db) return;
+  for (const email of [US, ADMIN]) {
+    const {error} = await db.auth.signInWithPassword({email, password:$("pw").value});
+    if (!error) { $("pw").value=""; return show(); }
+  }
+  $("msg").textContent = "That didn’t open it. Check the password and your connection.";
+};
+$("out").onclick = async () => { await db.auth.signOut(); location.reload(); };
+
+function item(l, admin){
+  const d=document.createElement("details"), s=document.createElement("summary"), p=document.createElement("p");
+  s.textContent = l.day + (admin && l.day>today() ? " (upcoming)" : "");
+  p.className="letter"; p.textContent=l.body; d.append(s,p);
+  if(admin){
+    const e=document.createElement("button"), x=document.createElement("button");
+    e.textContent="Edit"; x.textContent="Delete"; x.className="quiet";
+    e.onclick=()=>{ $("day").value=l.day; $("body").value=l.body; $("edit").scrollIntoView(); };
+    x.onclick=async()=>{ if(x.textContent==="Delete"){x.textContent="Tap again to delete";return;}
+      const {error}=await db.from("letters").delete().eq("day",l.day);
+      $("note").textContent=error?error.message:"Deleted."; show(); };
+    d.append(e,x);
+  }
+  return d;
+}
+async function show(){
+  const {data:{session}}=await db.auth.getSession(); if(!session) return;
+  const isAdmin=session.user.email===ADMIN;
+  const {data,error}=await db.from("letters").select("day,body").order("day",{ascending:false});
+  $("login").hidden=true; $("app").hidden=false; $("admin").hidden=!isAdmin;
+  if(error){ $("today").textContent="Couldn’t fetch the letters. Refresh to try again."; return; }
+  const t=today(), now=data.find(l=>l.day===t);
+  $("today").textContent=now?now.body:"No letter for today yet.";
+  $("archive").replaceChildren(...data.filter(l=>l.day<t).map(l=>item(l)));
+  if(isAdmin) $("all").replaceChildren(...[...data].reverse().map(l=>item(l,true)));
+}
+$("edit").onsubmit=async e=>{
+  e.preventDefault();
+  const {error}=await db.from("letters").upsert({day:$("day").value,body:$("body").value});
+  $("note").textContent=error?error.message:"Saved."; if(!error){$("edit").reset(); show();}
+};
+if(db) show();
+</script></body></html>
