@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Our Little Private World</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=EB+Garamond&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#c99a9a;--paper:#fbf3e4;--ink:#4a2f33;--seal:#8e3b4a}
 *{box-sizing:border-box}
@@ -28,22 +28,64 @@ label.pick{display:inline-block;margin:6px 14px 6px 0}label.pick input,label.tic
 button{transition:transform .15s,filter .15s}button:hover{filter:brightness(1.08)}button:active{transform:scale(.97)}
 .heart{position:fixed;bottom:12%;color:var(--seal);pointer-events:none;animation:rise 1.8s ease-out both;z-index:9}}
 @media (prefers-reduced-motion:reduce){.heart{display:none}}
-/* Cotton Candy theme */
-:root{--bg:#ffe4ef;--paper:#fff;--ink:#4b2440;--seal:#b8356a}
-body{font-family:Nunito,system-ui,sans-serif;font-size:1.06rem;background-image:radial-gradient(#ffdf7e 3px,transparent 3.5px);background-size:28px 28px}
-h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600}h1{color:#8f2453}h2{color:var(--seal);font-weight:500}
-.paper{border:2px solid #ffc2da;border-image:none;border-radius:30px;box-shadow:0 8px 0 #ffc2da}
-input,textarea,select{border:1.5px solid #ffc2da;border-radius:18px;background:#fffdf5}
-button{border:0;border-radius:25px;font-weight:700;box-shadow:0 4px 0 #8f2453}
-button.quiet{box-shadow:none}
-.tabs{padding:5px;background:#fff;border-radius:30px;box-shadow:0 4px 0 #ffdf7e;margin:12px 0}
-.tabs button{box-shadow:none;margin:0;padding:8px 4px;font-size:.9rem}.tabs button[aria-pressed=false]{background:transparent;color:#6b3559}
-.card{border-top:2px dotted #ffc2da}
-#lettersView>article{position:relative;margin-top:52px;padding-top:42px}
-#lettersView>article::before{content:"";position:absolute;width:72px;height:63px;top:-36px;left:calc(50% - 36px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 28'%3E%3Cpath d='M16 27C-8 12 6-6 16 7C26-6 40 12 16 27Z' fill='%23e25590'/%3E%3Cpath d='M9 11q2-2.5 4 0M19 11q2-2.5 4 0M13 15q3 3 6 0' stroke='white' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='15' r='1.8' fill='%23ffc2da'/%3E%3Ccircle cx='24' cy='15' r='1.8' fill='%23ffc2da'/%3E%3C/svg%3E") center/contain no-repeat}
-.chip{width:max-content;margin:0 auto;background:#fff0b3;color:#8f2453;border-radius:20px;padding:2px 14px;font-size:.85rem;font-weight:700}
-/* calmer for hard days */
-body:has(#comfort:not([hidden])){background-image:none}body:has(#comfort:not([hidden])) .heart{display:none}
+/* Vintage Candy theme */
+:root{--bg:#d9c3b6;--paper:#fbf5e9;--ink:#3d2b30;--seal:#7b2f45}
+h1{color:#4a2430}h2{color:var(--seal)}
+.paper{position:relative;overflow:hidden;border:0;border-image:none;border-radius:28px;padding-top:32px;box-shadow:0 10px 24px #4a243033}
+.paper::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:repeating-linear-gradient(135deg,#7b2f45 0 14px,#fbf5e9 14px 24px,#5d7390 24px 38px,#fbf5e9 38px 48px)}
+input,textarea,select{border:1.5px solid #d9c3b6;border-radius:18px;background:#fffdf7}
+button{border:0;border-radius:25px}
+.tabs{padding:5px;background:var(--paper);border-radius:30px;box-shadow:0 4px 0 #d9a93f;margin:12px 0}
+.tabs button{margin:0;padding:8px 4px;font-size:1rem}.tabs button[aria-pressed=false]{background:transparent;color:var(--ink)}
+.card{border-top:1px solid #d9c3b6}
+.chip{width:max-content;margin:0 auto;background:#f6e3a8;border-radius:20px;padding:2px 14px;font-size:.95rem}
+#env{display:block;position:relative;width:100%;height:300px;padding:0;margin:0;background:none;color:var(--seal);perspective:900px}
+#env>*{position:absolute;display:block}
+#env .back{inset:0;border-radius:20px;background:#e6d3c0}
+#env .sheet{left:7%;right:7%;top:8%;height:84%;z-index:1;border-radius:12px;box-shadow:0 2px 10px #4a243026;background:#fffdf7 repeating-linear-gradient(transparent 0 25px,#5d739033 25px 26px);font:600 1.6rem 'Dancing Script',cursive;padding-top:26px}
+#env svg{width:100%;left:0;overflow:visible}
+#env .pocket{top:0;height:100%;z-index:2;border-radius:20px}
+#env .flap{top:0;height:58%;z-index:3;transform-origin:50% 0;filter:drop-shadow(0 3px 3px #4a243022)}
+#env .half{top:calc(58% - 36px);left:calc(50% - 36px);width:72px;height:72px;z-index:4;border-radius:50%;background:var(--seal);border:4px solid #d9a93f;color:#fbf5e9;font-size:34px;line-height:64px}
+#env .l{clip-path:polygon(0 0,55% 0,42% 35%,56% 60%,46% 100%,0 100%)}#env .rt{clip-path:polygon(55% 0,100% 0,100% 100%,46% 100%,56% 60%,42% 35%)}
+#env .to{bottom:20px;left:0;width:100%;z-index:3;font:600 1.6rem 'Dancing Script',cursive}
+article.sealed{overflow:visible}
+/* brand-new letter versus one already read */
+#env .half{background:#5d7390}#env.fresh .half{background:var(--seal)}
+article.sealed:has(>.fresh){animation:glow 1.6s ease-in-out infinite alternate}
+#env.fresh::before{content:"✦ New letter today";position:absolute;top:-4px;left:50%;transform:translateX(-50%);z-index:6;white-space:nowrap;background:#f6e3a8;color:#4a2430;border-radius:20px;padding:3px 16px;font:600 1rem 'EB Garamond',serif;box-shadow:0 3px 8px #4a243044}
+@keyframes glow{from{box-shadow:0 0 0 2px #e3ad2f,0 0 6px #e3ad2f}to{box-shadow:0 0 0 4px #e3ad2f,0 0 28px 6px #e3ad2f}}
+@media (prefers-reduced-motion:reduce){article.sealed:has(>.fresh){animation:none;box-shadow:0 0 0 3px #e3ad2f}}
+article.sealed{padding:10px;background:repeating-linear-gradient(135deg,#7b2f45 0 14px,#fbf5e9 14px 24px,#5d7390 24px 38px,#fbf5e9 38px 48px)}article.sealed::before{display:none}
+body:has(#comfort:not([hidden])) .heart{display:none}
+#count{text-align:center;margin:18px 0}#count p{margin:6px 0;font:600 1.4rem 'Dancing Script',cursive;color:#4a2430}
+#units{display:flex;justify-content:center;gap:8px}
+#units div{flex:1;max-width:72px;background:var(--paper);border-radius:14px;padding:8px 0 6px;box-shadow:0 3px 0 #d9a93f;border-top:4px solid var(--seal)}
+#units b{display:block;font-size:1.6rem;line-height:1.2;font-variant-numeric:tabular-nums}#units small{font-size:.8rem}
+article.soon:not(:has(>.fresh)){animation:soon 2.4s ease-in-out infinite alternate}
+@keyframes soon{from{box-shadow:0 0 4px #e3ad2f66}to{box-shadow:0 0 22px 4px #e3ad2f}}
+@media (prefers-reduced-motion:reduce){article.soon:not(:has(>.fresh)){animation:none;box-shadow:0 0 0 3px #e3ad2f}}
+.stamp{display:block;filter:drop-shadow(0 1px 2px #4a243055)}
+#stamp{position:absolute;top:20px;right:12px;transform:rotate(4deg)}
+#env>.stampslot{inset:0;z-index:5;pointer-events:none}
+#env .stampslot .stamp{position:absolute;left:auto;width:50px;height:56px;top:14px;right:14px;transform:rotate(5deg)}
+#inside h2{padding:0 44px}
+details>summary .stamp{display:inline-block;vertical-align:middle;margin-right:10px;width:34px;height:42px}
+.postmark{display:block;pointer-events:none;opacity:.78}
+#env .stampslot .postmark{position:absolute;left:14px;top:34%;width:100px;height:100px}
+#pm{display:flex;justify-content:flex-end;margin:4px 0}#pm .postmark{width:112px;height:112px}
+details>.postmark{margin:0 0 0 auto;width:112px;height:112px}
+/* each letter's own envelope, wax, slip */
+article.sealed{padding:7px;background:repeating-linear-gradient(135deg,#a8626c 0 9px,#fbf5e9 9px 17px,#7d8fa8 17px 26px,#fbf5e9 26px 34px)}
+article.sealed[data-style="kraft"]{background:#c7a98b}article.sealed[data-style="kraft"] #env .back{box-shadow:inset 0 0 0 2px #fbf5e9}
+article.sealed[data-style="gilt"]{background:#fbf5e9;box-shadow:inset 0 0 0 2px #d9a93f,inset 0 0 0 5px #fbf5e9,inset 0 0 0 6px #d9a93f,0 10px 24px #4a243033}
+#env .half,#env.fresh .half{background:var(--wax,#7b2f45);border:3px solid #0000001f;border-radius:47% 53% 50% 46%/52% 48% 53% 47%;box-shadow:inset 0 2px 3px #ffffff66,inset 0 -5px 7px #00000055,inset 0 0 0 5px #ffffff14;text-shadow:0 -1px 1px #00000077,0 1px 1px #ffffff66}
+#env:not(.fresh) .half{filter:saturate(.55) brightness(1.1)}
+.slip{position:relative;width:min(82%,17rem);margin:10px auto;padding:8px 14px 7px 26px;background:#fffaf0;border:1px dashed #b89c86;border-radius:4px;text-align:center;font:.78rem/1.35 'Courier New',monospace;transform:rotate(-1.2deg);box-shadow:0 2px 6px #4a243022}
+.slip::before{content:"";position:absolute;left:9px;top:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 2px #0006}
+.slip hr{border:0;border-top:1px dotted var(--seal);margin:5px 12%}
+#tally{width:max-content;max-width:100%;margin:10px auto 16px;padding:6px 18px;text-align:center;background:#fffaf0;border:1px solid #b89c86;box-shadow:0 0 0 3px #fffaf0,0 0 0 4px #d9a93f;font:.85rem/1.5 'Courier New',monospace}
+#tally b{display:block;color:var(--seal)}
 </style></head><body><main>
 <h1>Our Little Private World ♡</h1>
 <form id="login" class="paper"><p>A little love, every single day.</p>
@@ -52,7 +94,12 @@ body:has(#comfort:not([hidden])){background-image:none}body:has(#comfort:not([hi
 <div id="app" hidden>
 <div class="tabs"><button type="button" id="toLetters" aria-pressed="true">Letters</button><button type="button" id="toBook" aria-pressed="false">Memory book</button><button type="button" id="toComfort" aria-pressed="false">When words are hard</button></div>
 <div id="lettersView">
-<article class="paper"><p id="date" class="chip"></p><h2>Today’s little letter</h2><p id="today" class="letter"></p></article>
+<article class="paper"><button type="button" id="env" hidden aria-label="Open today’s letter"><span class="back"></span><span class="sheet">A little letter ♡</span><svg class="pocket" aria-hidden="true" viewBox="0 0 330 300" preserveAspectRatio="none"><path d="M0 0L165 170L0 300Z M330 0L165 170L330 300Z" fill="#f7ecdc"/><path d="M0 300L165 155L330 300Z" fill="#fbf5e9" stroke="#d9c3b6" stroke-width="2"/></svg><svg class="flap" aria-hidden="true" viewBox="0 0 330 174" preserveAspectRatio="none"><path d="M0 0L150 160Q165 176 180 160L330 0Z" fill="#f1e4d3" stroke="#d9c3b6" stroke-width="2"/></svg><span class="half l">♥</span><span class="half rt">♥</span><span class="stampslot"></span><span class="to">For you, today · tap to open</span></button>
+<div id="inside"><span id="stamp"></span><p id="date" class="chip"></p><h2>Today’s little letter</h2><p id="today" class="letter"></p><div id="pm"></div><button type="button" id="seal" hidden>Seal the envelope</button></div></article>
+<div id="slip"></div>
+<div id="tally"></div>
+<div id="count" hidden><p id="cmessage"></p><div id="units" role="timer" aria-label="Time until the next letter"><div><b id="ud">00</b><small>days</small></div><div><b id="uh">00</b><small>hours</small></div><div><b id="um">00</b><small>minutes</small></div><div><b id="us">00</b><small>seconds</small></div></div></div>
+<button type="button" id="peek" class="quiet" hidden>Preview the envelope</button>
 <section class="paper"><h2>Just between us</h2><div id="archive"></div></section>
 <section id="admin" class="paper" hidden><h2>Letter desk</h2>
 <form id="edit"><input id="day" type="date" aria-label="Date">
@@ -259,10 +306,65 @@ $("login").onsubmit = async e => {
 };
 $("out").onclick = async () => { await db.auth.signOut(); location.reload(); };
 
+// Each stamp is drawn from the letter's permanent number, so it never changes.
+const BIRD='<path d="M11 27q3-12 14-10q1-4 5-3l4 2-4 2q0 13-12 13l-9 3 5-6z"/>';
+const ART=[
+ '<path d="M22 35C6 24 14 13 22 21C30 13 38 24 22 35Z"/>',
+ '<g><circle cx="22" cy="17" r="5"/><circle cx="29" cy="23" r="5"/><circle cx="26" cy="31" r="5"/><circle cx="18" cy="31" r="5"/><circle cx="15" cy="23" r="5"/></g><circle cx="22" cy="24.5" r="4" fill="#d9a93f"/>',
+ '<path d="M22 13l3.5 7.5 8 1-6 5.5 1.5 8-7-4-7 4 1.5-8-6-5.5 8-1z"/>',
+ '<path d="M11 17h22v15H11z"/><path d="M11 17l11 9 11-9" fill="none" stroke="#fbf5e9" stroke-width="1.5"/>',
+ '<path d="M22 24L11 17v14zM22 24l11-7v14z"/><path d="M20 25l-4 11M24 25l4 11" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="22" cy="24" r="3.5"/>',
+ '<path d="M27 13a12 12 0 1 0 6 19A10 10 0 0 1 27 13Z"/><circle cx="32" cy="18" r="1.8" fill="#d9a93f"/>',
+ '<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="20" cy="23" r="9"/><circle cx="20" cy="23" r="5"/><path d="M28 18q4-3 8 0M29 23q4-3 8 0M28 28q4-3 8 0"/></g>',
+ '<path d="M10 22l24-9-9 23-4-10z"/><path d="M21 26l13-13" stroke="#fbf5e9"/>'];
+const INK=[["#7b2f45","#efd6d3"],["#5d7390","#e3e8ec"],["#a8626c","#f7e8d8"],["#8a6a1f","#f6e3a8"],["#7b2f45","#e3e8ec"]];
+let maskId=0;
+function stamp(n){
+  const el=document.createElement("span"); if(!Number.isInteger(n)||n<1) return el;
+  const i=n-1, [ink,tint]=INK[i%5], [w,h]=[[44,54],[50,50],[46,56]][i%3], id="perf"+(++maskId);
+  let holes=""; for(let x=0;x<=w;x+=w/Math.round(w/7)) holes+=`<circle cx="${x}" cy="0" r="2.2"/><circle cx="${x}" cy="${h}" r="2.2"/>`;
+  for(let y=0;y<=h;y+=h/Math.round(h/7)) holes+=`<circle cx="0" cy="${y}" r="2.2"/><circle cx="${w}" cy="${y}" r="2.2"/>`;
+  const oval=Math.floor(i/8)%2; // the second round of motifs gets an oval frame
+  el.innerHTML=`<svg class="stamp" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Stamp number ${n}" style="color:${ink}"><mask id="${id}"><rect width="${w}" height="${h}" fill="#fff"/><g fill="#000">${holes}</g></mask>
+  <g mask="url(#${id})"><rect width="${w}" height="${h}" fill="#fffaf0"/>${oval?`<ellipse cx="${w/2}" cy="${h/2-4}" rx="${w/2-5}" ry="${h/2-9}" fill="${tint}" stroke="${ink}"/>`:`<rect x="5" y="5" width="${w-10}" height="${h-18}" rx="${i%2?8:1}" fill="${tint}" stroke="${ink}"/>`}</g>
+  <g fill="currentColor" transform="translate(${w/2-22*.8} ${(h-10)/2-24*.8}) scale(.8)">${n%11===0?BIRD:ART[i%8]}</g>
+  <text x="${w/2}" y="${h-5}" text-anchor="middle" font-family="'Courier New',monospace" font-size="8" fill="#4a2430">No. ${String(n).padStart(2,"0")}</text></svg>`;
+  return el.firstChild;
+}
+// Cancellation mark: style follows the permanent number, date follows the letter.
+const WORDS=["SENT WITH LOVE","FROM OUR LITTLE WORLD","SEALED WITH LOVE","A LITTLE PIECE OF ME"];
+function postmark(l){
+  const n=l.number; if(!Number.isInteger(n)||n<1) return document.createElement("span");
+  const i=n-1, ink=["#7b2f45","#4d607c","#6e5148"][i%3], turn=(n*37)%31-15, id="arc"+(++maskId), words=WORDS[i%4];
+  const d=new Date(l.day+"T12:00"), top=d.getDate()+" "+d.toLocaleDateString("en-US",{month:"short"}).toUpperCase();
+  const waves=i%2?`<path d="M58 24q4-3 8 0t8 0M58 32q4-3 8 0t8 0M58 40q4-3 8 0t8 0" opacity=".7"/>`:"";
+  const el=document.createElement("span");
+  el.innerHTML=`<svg class="postmark" width="66" height="66" viewBox="0 0 76 64" role="img" aria-label="Postmark: ${words}, ${l.day}" style="transform:rotate(${turn}deg);color:${ink}">
+  <g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><circle cx="32" cy="32" r="30" stroke-dasharray="${40+i%5*7} 3 22 2"/><circle cx="32.5" cy="31.6" r="${i%3?19:18}" stroke-dasharray="30 2 12 1.5" opacity=".8"/>${waves}</g>
+  <path id="${id}" d="M32 56.5a24.5 24.5 0 1 1 .1 0" fill="none"/>
+  <g fill="currentColor" font-family="'Courier New',monospace" font-weight="700"><text font-size="${words.length>16?5.4:6.6}" letter-spacing=".3"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${words}</textPath></text>
+  <text x="32" y="31" text-anchor="middle" font-size="8">${top}</text><text x="32" y="41" text-anchor="middle" font-size="7">${d.getFullYear()}</text></g></svg>`;
+  return el.firstChild;
+}
+// Envelope style, wax seal and slip all follow the permanent number.
+const WAX=["#7b2f45","#a8626c","#9a4a44","#94752a"], MARK=["♥","✿","★","❦","✦"], STYLES=["airmail","kraft","gilt"];
+function slip(l){
+  const d=document.createElement("div"); if(!l||!l.number) return d;
+  d.className="slip"; d.textContent="One little letter, carefully prepared, especially for you.";
+  const info=document.createElement("div");
+  info.textContent="No. "+String(l.number).padStart(2,"0")+" "+MARK[(l.number-1)%5]+" "+new Date(l.day+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+  d.append(document.createElement("hr"),info); return d;
+}
+function dress(l){
+  const n=(l&&l.number)||1;
+  $("env").parentElement.dataset.style=STYLES[(n-1)%3];
+  $("env").style.setProperty("--wax",WAX[(n-1)%4]);
+  $("env").querySelectorAll(".half").forEach(h=>h.textContent=MARK[(n-1)%5]);
+}
 function item(l, admin){
   const d=document.createElement("details"), s=document.createElement("summary"), p=document.createElement("p");
   s.textContent = l.day + (admin && l.day>today() ? " (upcoming)" : "");
-  p.className="letter"; p.textContent=l.body; d.append(s,p);
+  p.className="letter"; p.textContent=l.body; s.prepend(stamp(l.number)); d.append(s,postmark(l),p,slip(l));
   if(admin){
     const e=document.createElement("button"), x=document.createElement("button");
     e.textContent="Edit"; x.textContent="Delete"; x.className="quiet";
@@ -274,15 +376,100 @@ function item(l, admin){
   }
   return d;
 }
+const env=(sealed)=>{ $("env").hidden=!sealed; $("inside").hidden=sealed; const fresh=sealed&&(adminView||!seen("opened:"+today())); $("env").classList.toggle("fresh",fresh);
+  part(".to").textContent=fresh?"Tap to open":"Tap to read again"; part(".sheet").textContent=fresh?"A new letter ♡":"Once more ♡";
+  $("env").setAttribute("aria-label",fresh?"Open today’s new letter":"Read today’s letter again"); $("env").parentElement.classList.toggle("sealed",sealed); };
+const seen=(k,v)=>{ try{ if(v) localStorage.setItem(k,"1"); return localStorage.getItem(k); }catch{ return null; } };
+const part=q=>$("env").querySelector(q);
+let busy=false, adminView=false; // admin always gets the new-letter envelope
+// One timeline: played forwards it opens, backwards it seals.
+function timeline(){
+  const T=1900, go=(el,frames)=>el.animate(frames,{duration:T,fill:"both",easing:"linear"}), ease="cubic-bezier(.45,0,.2,1)";
+  const half=(q,x,r)=>go(part(q),[{transform:"none",opacity:1,offset:0},{transform:"scale(1.12)",opacity:1,offset:.08},{transform:`translate(${x}px,14px) rotate(${r}deg)`,opacity:0,offset:.24},{transform:`translate(${x}px,14px) rotate(${r}deg)`,opacity:0,offset:1}]);
+  return [half(".l",-28,-28), half(".rt",28,28),
+    go(part(".to"),[{opacity:1},{opacity:0,offset:.15},{opacity:0}]), go(part(".stampslot"),[{opacity:1},{opacity:0,offset:.18},{opacity:0}]),
+    go(part(".flap"),[{transform:"rotateX(0deg)",zIndex:3,offset:0},{transform:"rotateX(0deg)",zIndex:3,offset:.2,easing:ease},{zIndex:3,offset:.37},{zIndex:0,offset:.38},{transform:"rotateX(178deg)",zIndex:0,offset:.56},{transform:"rotateX(178deg)",zIndex:0,offset:1}]),
+    go(part(".sheet"),[{transform:"none",offset:0},{transform:"none",offset:.54,easing:ease},{transform:"translateY(-46%)",offset:.82},{transform:"translateY(-50%) scale(1.04)",offset:1}]),
+    go($("env"),[{opacity:1,transform:"none",offset:0},{opacity:1,transform:"none",offset:.8},{opacity:0,transform:"translateY(24px)",offset:1}])];
+}
+// Opening has its own timeline, so sealing stays exactly as it was.
+function openline(){
+  const T=2300, run=(el,frames,from,to,easing="cubic-bezier(.45,.05,.25,1)")=>el.animate(frames,{delay:from,duration:to-from,endDelay:T-to,fill:"both",easing});
+  const half=(q,x,r)=>run(part(q),[{transform:"none",opacity:1},{transform:`translate(${x*.15}px,-2px) rotate(${r*.15}deg) scale(1.1)`,opacity:1,offset:.35},{transform:`translate(${x}px,22px) rotate(${r}deg)`,opacity:0}],0,520,"ease-in-out");
+  return [half(".l",-30,-30), half(".rt",30,30),
+    run(part(".to"),[{opacity:1},{opacity:0}],0,260), run(part(".stampslot"),[{opacity:1},{opacity:0}],0,330),
+    run(part(".flap"),[{transform:"rotateX(0deg)"},{transform:"rotateX(178deg)"}],330,1150),
+    // drops the flap behind the letter when it is edge-on, without breaking its motion
+    run(part(".flap"),[{zIndex:3},{zIndex:0}],739,741,"steps(1,end)"),
+    run(part(".sheet"),[{transform:"translateY(0)"},{transform:"translateY(-48%)"}],980,1850),
+    run($("env"),[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(16px) scale(1.03)"}],1800,2300,"ease-in-out")];
+}
+// Grow the card from envelope size into the full letter instead of jumping.
+function unfold(from){
+  const card=article(), to=card.offsetHeight;
+  card.style.overflow="hidden";
+  card.animate([{height:from+"px"},{height:to+"px"}],{duration:650,easing:"cubic-bezier(.3,.7,.2,1)"}).finished.finally(()=>card.style.overflow="");
+  $("inside").animate([{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}],{duration:750,delay:100,fill:"backwards",easing:"ease-out"});
+}
+const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches||!$("env").animate;
+$("env").onclick=async()=>{ if(busy) return; busy=true; const fresh=$("env").classList.contains("fresh"); if(!adminView) seen("opened:"+today(),true); $("env").classList.remove("fresh");
+  const a=still()?[]:openline(); if(!fresh) a.forEach(x=>x.playbackRate=1.6); await Promise.all(a.map(x=>x.finished));
+  const from=article().offsetHeight; env(false); a.forEach(x=>x.cancel()); if(!still()) unfold(from); busy=false; if(fresh&&!still()&&window.hearts){ hearts(); setTimeout(hearts,350); } };
+$("peek").onclick=()=>{ try{ localStorage.removeItem("opened:"+today()); }catch{} env(true); };
+$("seal").onclick=async()=>{ if(busy) return; busy=true; env(true); $("env").scrollIntoView({block:"center"});
+  if(!still()){ const a=timeline(); a.forEach(x=>{ x.currentTime=1900; x.reverse(); }); await Promise.all(a.map(x=>x.finished)); a.forEach(x=>x.cancel());
+    for(const q of [".l",".rt"]) part(q).animate([{transform:"scale(1.6)"},{transform:"scale(.9)",offset:.6},{transform:"scale(1)"}],{duration:380,easing:"ease-out"}); }
+  busy=false; };
+// The next letter unlocks at midnight in Cairo.
+function cairoMidnight(day){
+  const guess=Date.parse(day+"T00:00:00Z");
+  const offset=ms=>{ const p={}; for(const x of new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Cairo",hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric"}).formatToParts(ms)) p[x.type]=+x.value;
+    return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-ms; };
+  let at=guess-offset(guess); at=guess-offset(at);
+  if(new Date(at).toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"})<day) at+=3600000; // clock-change night
+  return at;
+}
+let timer=null, run=0;
+const article=()=>$("env").parentElement;
+async function countdown(isAdmin,data){
+  const me=++run, t=today(); let next=null;
+  if(isAdmin) next=data.map(l=>l.day).filter(d=>d>t).sort()[0]||null;
+  else { // only the date comes back, never the letter
+    const res=await db.rpc("next_letter_day");
+    if(me!==run) return;
+    if(res.error){ clearInterval(timer); $("count").hidden=true; article().classList.remove("soon"); return; }
+    next=res.data;
+  }
+  clearInterval(timer); $("count").hidden=false; $("units").hidden=!next; article().classList.remove("soon");
+  if(!next){ $("cmessage").textContent="No new letter is scheduled just yet ♡"; return; }
+  const at=cairoMidnight(next); let tried=0;
+  const tick=()=>{
+    const left=Math.max(0,Math.ceil((at-Date.now())/1000));
+    const v={d:left/86400,h:left/3600%24,m:left/60%60,s:left%60};
+    for(const k in v) $("u"+k).textContent=String(Math.floor(v[k])).padStart(2,"0");
+    $("cmessage").textContent=left?"Something is on its way…":"It’s here ♡";
+    article().classList.toggle("soon",left>0&&left<21600);
+    // Retry gently if this phone's clock is a little ahead of the database.
+    if(!left&&Date.now()-tried>5000){ tried=Date.now(); if(today()>=next) show(); }
+  };
+  timer=setInterval(tick,1000); tick();
+}
 async function show(){
   const {data:{session}}=await db.auth.getSession(); if(!session) return;
   const isAdmin=session.user.email===ADMIN;
-  const {data,error}=await db.from("letters").select("day,body").order("day",{ascending:false});
+  const {data,error}=await db.from("letters").select("day,body,number").order("day",{ascending:false});
   $("login").hidden=true; $("app").hidden=false; $("admin").hidden=!isAdmin;
   if(error){ $("today").textContent="Couldn’t fetch the letters. Refresh to try again."; return; }
   const t=today(); $("date").textContent=new Date(t+"T12:00").toLocaleDateString("en-US",{month:"long",day:"numeric"});
   const now=data.find(l=>l.day===t);
   $("today").textContent=now?now.body:"No letter for today yet.";
+  $("stamp").replaceChildren(...(now?[stamp(now.number)]:[])); part(".stampslot").replaceChildren(...(now?[stamp(now.number),postmark(now)]:[]));
+  $("pm").replaceChildren(...(now?[postmark(now)]:[]));
+  dress(now); $("slip").replaceChildren(slip(now));
+  const got=data.filter(l=>l.day<=t).length, label=document.createElement("b"); // released letters only
+  label.textContent=got?got+(got===1?" letter":" letters")+" delivered ♡":"Your first one is on its way ♡";
+  $("tally").replaceChildren("Your little collection",label);
+  adminView=isAdmin; env(isAdmin || (!!now && !seen("opened:"+t))); $("seal").hidden=!now && !isAdmin; $("peek").hidden=true; countdown(isAdmin,data);
   $("archive").replaceChildren(...data.filter(l=>l.day<t).map(l=>item(l)));
   loadBook(isAdmin); loadExtras(isAdmin);
   if(isAdmin) $("all").replaceChildren(...[...data].reverse().map(l=>item(l,true)));
