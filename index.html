@@ -86,6 +86,39 @@ article.sealed[data-style="gilt"]{background:#fbf5e9;box-shadow:inset 0 0 0 2px 
 .slip hr{border:0;border-top:1px dotted var(--seal);margin:5px 12%}
 #tally{width:max-content;max-width:100%;margin:10px auto 16px;padding:6px 18px;text-align:center;background:#fffaf0;border:1px solid #b89c86;box-shadow:0 0 0 3px #fffaf0,0 0 0 4px #d9a93f;font:.85rem/1.5 'Courier New',monospace}
 #tally b{display:block;color:var(--seal)}
+#notecard{background:#fffdf7;border:1px solid #d9c3b6;border-top:4px double #a8626c;border-radius:6px 6px 18px 18px;padding:22px 18px 16px;margin:14px 0;text-align:center;box-shadow:0 5px 14px #4a243022;transform:rotate(-.6deg)}
+#notecard::after{content:"♡";display:block;color:#a8626c;margin-top:8px}#little{margin:0;font-size:1.25rem}
+#another{display:block;width:auto;margin:0 auto;padding:8px 18px}
+#kinds{text-align:center;margin-top:26px;font-size:1rem}#kinds button{width:auto;margin:4px;padding:5px 12px;background:transparent;color:var(--seal);border:1px solid #d9c3b6;font-size:.95rem}
+#drawer{margin-top:22px}#drawer details{border:1px solid #d9c3b6;border-radius:8px;margin:8px 0;padding:2px 14px;background:#f7ecdc}#drawer summary::before{content:"✉ ";color:var(--seal)}#drawer summary{list-style:none}
+#notecard{transform:none;border:0;border-radius:16px}#notecard h3{margin:6px 0;font-style:italic}#notecard .sign{margin:10px 0 0;font-style:italic;font-size:.95rem;color:#a8626c}#notecard::after{content:none}#notecard .top{color:#a8626c}
+#comfort hr{border:0;border-top:1px solid #d9c3b6;margin:26px 0}#comfort h3{text-align:center}
+#drawer{margin:0;background:#fffaf0;border-radius:12px;padding:0 12px}#drawer details{background:none;border:0;border-radius:0;margin:0;padding:10px 0}#drawer details+details{border-top:1px solid #d9c3b6}
+/* The deep envelope for hard days */
+#comfort{color:#f3e9dc;background:linear-gradient(#2b2745,#1d1e35);box-shadow:0 12px 30px #1d1e3566,0 0 0 1px #d9b45a55}
+#comfort::before{background:linear-gradient(90deg,#b58a2c,#f1dc9a,#b58a2c);height:4px}
+#comfort::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(1.4px 1.4px at 12% 16%,#f1dc9a,#0000),radial-gradient(1px 1px at 82% 10%,#fff,#0000),radial-gradient(1.6px 1.6px at 90% 44%,#f1dc9a,#0000),radial-gradient(1px 1px at 8% 62%,#fff,#0000),radial-gradient(1.3px 1.3px at 70% 88%,#f1dc9a,#0000),radial-gradient(1px 1px at 30% 94%,#fff,#0000);animation:twinkle 5s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#comfort::after{animation:none}}
+#comfort h2,#comfort h3{color:#ecd08a}#comfort button.quiet{color:#f3e9dc}#comfort hr{border-top-color:#d9b45a55}
+#notecard,#drawer{color:#3d2b30}#drawer summary{color:#3d2b30}
+.gsub{text-align:center;margin:0 0 18px;font-size:1.05rem;opacity:.9}
+#vault{position:relative;height:270px;margin:8px 4px 0;perspective:900px}
+#vault>*{position:absolute;display:block}
+#vault .vback{inset:0;border-radius:16px;background:#2c3659;box-shadow:0 0 0 2px #d9b45a,0 0 0 5px #2c3659,0 0 0 6px #d9b45a88,0 14px 30px #0006}
+#vault .vglow{left:14%;right:14%;top:12%;height:70%;z-index:1;border-radius:12px;background:radial-gradient(#fff4c8,#e8c777 55%,#b58a2c);opacity:0;filter:blur(2px)}
+#vault svg{width:100%;left:0;overflow:visible}
+#vault .vpocket{top:0;height:100%;z-index:2}
+#vault .vflap{top:0;height:58%;z-index:3;transform-origin:50% 0;filter:drop-shadow(0 4px 4px #0005)}
+#vseal{left:calc(50% - 40px);top:calc(58% - 40px);width:80px;height:80px;z-index:4;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+#vseal .ring{position:absolute;inset:-8px;width:96px;height:96px;transform:rotate(-90deg);overflow:visible}
+#vseal .ring circle{fill:none;stroke-width:2.5}#vseal .ring .track{stroke:#d9b45a44}#vseal .ring #prog{stroke:#f1dc9a;stroke-dasharray:289;stroke-dashoffset:289;stroke-linecap:round}
+#vseal .wax{position:absolute;inset:0;border-radius:47% 53% 50% 46%/52% 48% 53% 47%;background:#7b2f45;border:3px solid #d9b45a;color:#f6e3a8;font-size:34px;line-height:74px;text-align:center;box-shadow:inset 0 2px 3px #ffffff55,inset 0 -6px 8px #0006,0 6px 14px #0008;transition:transform .3s}
+#vseal.holding .wax{transform:scale(.94)}
+#gcap{text-align:center;margin:22px 0 4px;font-size:1.05rem;color:#ecd08a}
+#reseal{display:block;margin:22px auto 4px;width:auto;padding:6px 16px;font-size:.95rem}
+.timer{display:block;width:max-content;max-width:100%;margin:12px auto 0;padding:3px 14px;border:1px solid #d9b45a;border-radius:14px;background:#fff7dd;color:#7b2f45;font:600 .88rem 'Courier New',monospace}
+.timer.hint{border-style:dashed;background:none;color:inherit;opacity:.8;font-weight:400}
 </style></head><body><main>
 <h1>Our Little Private World ♡</h1>
 <form id="login" class="paper"><p>A little love, every single day.</p>
@@ -126,13 +159,27 @@ article.sealed[data-style="gilt"]{background:#fbf5e9;box-shadow:inset 0 0 0 2px 
 <select id="fstat" aria-label="Filter by status"><option value="">All statuses</option><option>Happened</option><option>Ongoing</option><option>Milestone</option></select>
 <select id="sort" aria-label="Order"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
 <div id="cards"></div></section>
-<section id="comfort" class="paper" hidden><h2>When Words Are Hard</h2>
-<p>Nothing to explain. Nothing to answer. Stay as long as you like.</p>
-<p id="always" class="letter"></p><p id="little" class="letter" aria-live="polite"></p>
-<button type="button" id="another" hidden>Another little note</button>
-<div id="cadmin" hidden><h2>Write here</h2>
-<textarea id="perm" rows="8" placeholder="Your permanent letter, in your own words" aria-label="Permanent letter"></textarea><button type="button" id="psave">Save my letter</button>
-<textarea id="cnew" rows="3" placeholder="A new comfort note (hidden until you approve it)" aria-label="Comfort note"></textarea><button type="button" id="cadd">Add note</button>
+<section id="comfort" class="paper" hidden>
+<div id="gate"><h2>When Words Are Hard</h2>
+<p class="gsub">For the days when you don’t have the words.<br>Nothing to explain. Nothing to answer.</p>
+<div id="vault"><span class="vback"></span><span class="vglow"></span>
+<svg class="vpocket" aria-hidden="true" viewBox="0 0 330 270" preserveAspectRatio="none"><path d="M0 0L165 150L0 270Z M330 0L165 150L330 270Z" fill="#323e66"/><path d="M0 270L165 135L330 270Z" fill="#3a4672" stroke="#d9b45a" stroke-width="1.5"/></svg>
+<svg class="vflap" aria-hidden="true" viewBox="0 0 330 157" preserveAspectRatio="none"><path d="M0 0L150 145Q165 158 180 145L330 0Z" fill="#46548a" stroke="#d9b45a" stroke-width="1.5"/></svg>
+<button type="button" id="vseal" aria-label="Hold the seal to open When Words Are Hard"><svg class="ring" aria-hidden="true" viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="46"/><circle id="prog" cx="50" cy="50" r="46"/></svg><span class="wax">♥</span></button></div>
+<p id="gcap">Hold the seal when you’re ready.</p></div>
+<div id="inner" hidden><h2>When Words Are Hard</h2>
+<p>Nothing to explain. Nothing to answer.</p>
+<div id="notecard"><div class="top">♡</div><h3>A little something for you</h3><p id="little" class="letter" aria-live="polite"></p><p class="sign">— A little reminder from me</p><span class="timer" id="ntimer" data-slot="note" hidden></span></div>
+<button type="button" id="another" hidden>Another little note ♡</button>
+<hr><h3>A few little letters to keep ♡</h3>
+<div id="drawer"></div>
+<button type="button" id="reseal" class="quiet">Seal this away ♡</button></div>
+<div id="cadmin" hidden><hr><h2>Write here</h2>
+<label for="ckind">Where should it go?</label>
+<select id="ckind"><option value="note">A little something for you</option><option value="miss">Open when you miss me</option><option value="hard">Open when you’ve had a difficult day</option><option value="reminder">Open when you need a reminder</option></select>
+<textarea id="cnew" rows="6" placeholder="Write it here" aria-label="Your words"></textarea>
+<label class="tick"><input type="checkbox" id="cshow" checked>Visible to her now</label>
+<button type="button" id="cadd">Add</button>
 <p id="cmsg" role="status"></p><div id="clist"></div></div></section>
 <button id="out" class="quiet">Close the envelope</button>
 </div></main>
@@ -243,28 +290,91 @@ const el=(t,x,c)=>{const e=document.createElement(t); if(x) e.textContent=x; if(
 const btn=(t,f,c)=>{const b=el("button",t,c); b.type="button"; b.onclick=()=>f(b); return b;};
 window.hearts=()=>{ for(let i=0;i<5;i++){ const h=el("span","♡","heart"); h.style.left=15+Math.random()*70+"%"; h.style.animationDelay=i*.15+"s"; document.body.append(h); setTimeout(()=>h.remove(),3000); } };
 const sure=(label,f)=>btn(label,b=>{ if(b.textContent===label) b.textContent="Tap again to delete"; else f(); },"quiet");
-let notes=[], perm=null, order=[], draft=null;
+let notes=[], draft=null, admin_=false;
+const DAYS3=3*24*60*60*1000;
+const LETTERS={miss:"Open when you miss me",hard:"Open when you’ve had a difficult day",reminder:"Open when you need a reminder"};
+// Every other kind of note counts as a little note.
+const pool=slot=>notes.filter(n=>n.approved&&(LETTERS[slot]?n.kind===slot:!LETTERS[n.kind]));
+// What she opened is remembered on her own device only; nothing is sent anywhere.
+const memory={};
+try{ Object.keys(localStorage).filter(k=>k.startsWith("kept:")).forEach(k=>localStorage.removeItem(k)); }catch{}
+const read=slot=>{ if(admin_) return memory[slot]; try{ return JSON.parse(localStorage.getItem("kept2:"+slot))||memory[slot]; }catch{ return memory[slot]; } };
+const write_=(slot,v)=>{ memory[slot]=v; if(admin_) return; try{ localStorage.setItem("kept2:"+slot,JSON.stringify(v)); }catch{} };
+const kept=slot=>{ const k=read(slot); return k&&k.until>Date.now()?pool(slot).find(n=>n.id===k.id):null; };
+function draw(slot){
+  const list=pool(slot); if(!list.length) return null;
+  const k=read(slot)||{}; let left=(k.left||[]).filter(id=>id!==k.id&&list.some(n=>n.id===id));
+  if(!left.length){ left=list.map(n=>n.id).sort(()=>Math.random()-.5); if(left.length>1&&left[left.length-1]===k.id) left.unshift(left.pop()); }
+  const id=left.pop(); write_(slot,{id,left,until:Date.now()+DAYS3}); return list.find(n=>n.id===id);
+}
+function little(fresh){
+  if(g("inner").hidden) return; // the three days start only when she actually opens it
+  const n=(!fresh&&kept("note"))||draw("note");
+  g("little").textContent=n?n.body:"A little note will be waiting here soon."; g("another").hidden=pool("note").length<2; tick();
+}
+function drawer(){
+  g("drawer").replaceChildren(...Object.entries(LETTERS).map(([slot,label])=>{
+    const d=el("details"), p=el("p",null,"letter"); const tm=el("span",null,"timer"); tm.dataset.slot=slot; tm.hidden=true; d.append(el("summary",label),p,tm);
+    const fill=()=>{ const n=kept(slot)||draw(slot); p.textContent=n?n.body:"Nothing in this one yet ♡"; };
+    d.ontoggle=()=>{ if(d.open) fill(); };
+    if(kept(slot)){ d.open=true; fill(); } // stays open for its three days
+    return d; }));
+}
+// A small clock showing when what she sees will change. Only her own opening starts one.
+const span=ms=>{ const t=Math.max(0,Math.floor(ms/1000)), p=n=>String(n).padStart(2,"0"); return Math.floor(t/86400)+"d "+p(Math.floor(t/3600)%24)+"h "+p(Math.floor(t/60)%60)+"m "+p(t%60)+"s"; };
+function tick(){
+  document.querySelectorAll("#comfort .timer").forEach(el=>{
+    const slot=el.dataset.slot;
+    if(admin_){ el.hidden=slot!=="note"; if(slot==="note"){ el.className="timer hint"; el.textContent="Admin preview: no timer starts from here"; } return; }
+    el.className="timer"; const k=read(slot);
+    if(!k||pool(slot).length<2){ el.hidden=true; return; }
+    if(k.until<=Date.now()){ el.hidden=true; if(slot==="note"){ if(!g("inner").hidden) little(); } else if(kept(slot)===null&&el.closest("details")?.open) drawer(); return; }
+    el.hidden=false; el.textContent="Changes in "+span(k.until-Date.now());
+  });
+}
+setInterval(tick,1000);
 window.loadExtras=async admin=>{
-  g("cadmin").hidden=!admin;
+  admin_=admin; g("cadmin").hidden=!admin;
   const {data,error}=await db.from("comfort").select("*");
   if(error){ g("little").textContent="Couldn’t load this just now. Refresh to try again."; return; }
-  perm=data.find(n=>n.permanent); notes=data.filter(n=>!n.permanent);
-  g("always").textContent=perm&&perm.approved?perm.body:"";
-  const ok=notes.filter(n=>n.approved); g("another").hidden=!ok.length; order=[];
+  notes=data; drawer(); little();
   if(!admin) return;
-  if(perm&&!g("perm").value) g("perm").value=perm.body;
+  const place=k=>LETTERS[k]||"A little something for you";
   g("clist").replaceChildren(...notes.map(n=>{ const d=el("div",null,"card");
-    d.append(el("p",n.approved?"Visible to her":"Hidden, waiting for approval","meta"),el("p",n.body,"letter"),
-      btn(n.approved?"Hide":"Approve",()=>write(db.from("comfort").update({approved:!n.approved}).eq("id",n.id))),
-      btn("Edit",()=>{ const t=el("textarea"); t.value=n.body; t.rows=4; d.replaceChildren(t,btn("Save note",()=>t.value.trim()&&write(db.from("comfort").update({body:t.value.trim()}).eq("id",n.id)))); },"quiet"),
-      sure("Delete",()=>write(db.from("comfort").delete().eq("id",n.id)))); return d; }));
+    d.append(el("p",place(n.kind)+" · "+(n.approved?"Visible to her":"Hidden"),"meta"),el("p",n.body,"letter"),
+      btn(n.approved?"Hide":"Show to her",()=>save(db.from("comfort").update({approved:!n.approved}).eq("id",n.id))),
+      btn("Edit",()=>{ const t=el("textarea"); t.value=n.body; t.rows=5; const k=g("ckind").cloneNode(true); k.removeAttribute("id"); k.value=LETTERS[n.kind]?n.kind:"note";
+        d.replaceChildren(k,t,btn("Save",()=>t.value.trim()&&save(db.from("comfort").update({body:t.value.trim(),kind:k.value,permanent:false}).eq("id",n.id)))); },"quiet"),
+      sure("Delete",()=>save(db.from("comfort").delete().eq("id",n.id)))); return d; }));
   loadDrafts();
 };
-async function write(query){ const {error}=await query; g("cmsg").textContent=error?"Not saved: "+error.message:"Saved ♡"; if(!error){ hearts(); loadExtras(true); } return !error; }
-g("another").onclick=()=>{ if(!order.length) order=notes.filter(n=>n.approved).sort(()=>Math.random()-.5); const n=order.pop(); if(n) g("little").replaceChildren(el("span",n.body)); };
-g("psave").onclick=()=>{ const body=g("perm").value.trim(); if(!body) return;
-  write(perm?db.from("comfort").update({body,approved:true}).eq("id",perm.id):db.from("comfort").insert({body,permanent:true,approved:true})); };
-g("cadd").onclick=async()=>{ const body=g("cnew").value.trim(); if(body&&await write(db.from("comfort").insert({body}))) g("cnew").value=""; };
+async function save(query){ const {error}=await query; g("cmsg").textContent=error?"Not saved: "+error.message:"Saved ♡"; if(!error){ hearts(); await loadExtras(true); } return !error; }
+g("another").onclick=()=>little(true);
+g("toComfort").addEventListener("click",()=>{ const d=read("door"); gate(!(!admin_&&d&&d.until>Date.now())); });
+// Opening takes a deliberate, gentle hold. There is no lock, and nothing is recorded.
+const HOLD=1600; let ring=null, timer=null, busy=false;
+const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches||!g("vault").animate;
+function gate(sealed){ g("gate").hidden=!sealed; g("inner").hidden=sealed; busy=false; g("gcap").textContent="Hold the seal when you’re ready.";
+  if(!sealed){ little(); if(!still()) [...g("inner").children].forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:900,delay:i*110,fill:"backwards",easing:"ease-out"})); } }
+function press(){ if(busy||timer) return; g("vseal").classList.add("holding"); g("gcap").textContent="Keep holding…";
+  ring=g("prog").animate([{strokeDashoffset:289},{strokeDashoffset:0}],{duration:HOLD,fill:"forwards",easing:"linear"}); timer=setTimeout(unseal,HOLD); }
+function letgo(){ if(busy) return; clearTimeout(timer); timer=null; if(ring) ring.cancel(); g("vseal").classList.remove("holding"); g("gcap").textContent="Hold the seal when you’re ready."; }
+async function unseal(){
+  busy=true; timer=null; write_("door",{until:Date.now()+DAYS3});
+  if(!still()){ const T=3300, run=(el,f,a,b,e="ease-in-out")=>el.animate(f,{delay:a,duration:b-a,endDelay:T-b,fill:"both",easing:e}), q=x=>g("vault").querySelector(x);
+    const all=[run(g("vseal"),[{opacity:1,transform:"none"},{opacity:1,transform:"scale(1.12)",offset:.3},{opacity:0,transform:"scale(1.5)"}],0,900),
+      run(q(".vflap"),[{transform:"rotateX(0deg)"},{transform:"rotateX(178deg)"}],600,2000),
+      run(q(".vflap"),[{zIndex:3},{zIndex:0}],1299,1301,"steps(1,end)"),
+      run(q(".vglow"),[{opacity:0,transform:"translateY(0)"},{opacity:.95,transform:"translateY(-30%)"}],1100,2400,"ease-out"),
+      run(g("gate"),[{opacity:1},{opacity:0}],2500,3300)];
+    await Promise.all(all.map(x=>x.finished)); all.forEach(x=>x.cancel()); }
+  gate(false); }
+const vs=g("vseal"); vs.addEventListener("pointerdown",e=>{ e.preventDefault(); press(); });
+["pointerup","pointercancel","pointerleave"].forEach(t=>vs.addEventListener(t,letgo)); vs.addEventListener("contextmenu",e=>e.preventDefault());
+vs.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&!e.repeat){ e.preventDefault(); press(); } }); vs.addEventListener("keyup",letgo);
+g("reseal").onclick=()=>{ write_("door",{until:0}); gate(true); };
+g("cadd").onclick=async()=>{ const body=g("cnew").value.trim(); if(!body) return void(g("cmsg").textContent="Write something first.");
+  if(await save(db.from("comfort").insert({body,kind:g("ckind").value,approved:g("cshow").checked}))) g("cnew").value=""; };
 async function loadDrafts(){
   const {data,error}=await db.from("drafts").select("*"); if(error) return;
   g("drafts").replaceChildren(...data.map(x=>{ const d=el("div",null,"card"), when=el("input"); when.type="date"; when.value=x.day||"";
