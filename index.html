@@ -477,10 +477,14 @@ function dress(l){
   $("env").style.setProperty("--wax",WAX[(n-1)%4]);
   $("env").querySelectorAll(".half").forEach(h=>h.textContent=MARK[(n-1)%5]);
 }
+// First-opening records: only her login saves one (the database ignores everyone else).
+let opens={}, todayNum=null;
+const record=n=>{ if(adminView||!n) return; try{ Promise.resolve(db.rpc("record_open",{n})).catch(()=>{}); }catch{} };
+const when=iso=>new Date(iso).toLocaleString("en-US",{timeZone:"Africa/Cairo",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 function item(l, admin){
   const d=document.createElement("details"), s=document.createElement("summary"), p=document.createElement("p");
-  s.textContent = l.day + (admin && l.day>today() ? " (upcoming)" : "");
-  p.className="letter"; p.textContent=l.body; s.prepend(stamp(l.number)); d.append(s,postmark(l),p,slip(l));
+  s.textContent = l.day + (admin && l.day>today() ? " (upcoming)" : "") + (admin && l.day<=today() ? (opens[l.number]?" · Opened "+when(opens[l.number]):" · Not opened yet") : "");
+  p.className="letter"; p.textContent=l.body; s.prepend(stamp(l.number)); d.append(s,postmark(l),p,slip(l)); d.addEventListener("toggle",()=>{ if(d.open) record(l.number); });
   if(admin){
     const e=document.createElement("button"), x=document.createElement("button");
     e.textContent="Edit"; x.textContent="Delete"; x.className="quiet";
@@ -528,7 +532,7 @@ function unfold(from){
   $("inside").animate([{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}],{duration:750,delay:100,fill:"backwards",easing:"ease-out"});
 }
 const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches||!$("env").animate;
-$("env").onclick=async()=>{ if(busy) return; busy=true; const fresh=$("env").classList.contains("fresh"); if(!adminView) seen("opened:"+today(),true); $("env").classList.remove("fresh");
+$("env").onclick=async()=>{ if(busy) return; busy=true; const fresh=$("env").classList.contains("fresh"); if(!adminView) seen("opened:"+today(),true); record(todayNum); $("env").classList.remove("fresh");
   const a=still()?[]:openline(); if(!fresh) a.forEach(x=>x.playbackRate=1.6); await Promise.all(a.map(x=>x.finished));
   const from=article().offsetHeight; env(false); a.forEach(x=>x.cancel()); if(!still()) unfold(from); busy=false; if(fresh&&!still()&&window.hearts){ hearts(); setTimeout(hearts,350); } };
 $("peek").onclick=()=>{ try{ localStorage.removeItem("opened:"+today()); }catch{} env(true); };
@@ -580,7 +584,7 @@ async function show(){
   const now=data.find(l=>l.day===t);
   const party=!now&&t>=HINT_DAY; // from the hint day until the next letter arrives
   $("today").textContent=now?now.body:party?"CONGRATULATIONS FOR KNOWING THE PASSWORD, LOVE YOUUU ♡":"No letter for today yet.";
-  $("today").classList.toggle("party",party); if(party&&!window.partied){ window.partied=true; window.hearts&&hearts(); }
+  $("today").classList.toggle("party",party); todayNum=now?now.number:null; if(party&&!window.partied){ window.partied=true; window.hearts&&hearts(); }
   $("stamp").replaceChildren(...(now?[stamp(now.number)]:[])); part(".stampslot").replaceChildren(...(now?[stamp(now.number),postmark(now)]:[]));
   $("pm").replaceChildren(...(now?[postmark(now)]:[]));
   dress(now); $("slip").replaceChildren(slip(now));
@@ -590,6 +594,7 @@ async function show(){
   adminView=isAdmin; env(isAdmin || (!!now && !seen("opened:"+t))); $("seal").hidden=!now && !isAdmin; $("peek").hidden=true; countdown(isAdmin,data);
   $("archive").replaceChildren(...data.filter(l=>l.day<t).map(l=>item(l)));
   loadBook(isAdmin); loadExtras(isAdmin);
+  if(isAdmin){ const o=await db.from("letter_opens").select("number,opened_at"); opens={}; (o.data||[]).forEach(x=>opens[x.number]=x.opened_at); }
   if(isAdmin) $("all").replaceChildren(...[...data].reverse().map(l=>item(l,true)));
 }
 $("edit").onsubmit=async e=>{
