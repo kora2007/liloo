@@ -475,7 +475,7 @@ function dress(l){
   const n=(l&&l.number)||1;
   $("env").parentElement.dataset.style=STYLES[(n-1)%3];
   $("env").style.setProperty("--wax",WAX[(n-1)%4]);
-  $("env").querySelectorAll(".half").forEach(h=>h.textContent=MARK[(n-1)%5]);
+  $("env").querySelectorAll(".half").forEach(h=>h.textContent=MARK[(n-1)%5]); window.xmasDress&&xmasDress(l);
 }
 // First-opening records: only her login saves one (the database ignores everyone else).
 let opens={}, todayNum=null;
@@ -534,7 +534,7 @@ function unfold(from){
 const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches||!$("env").animate;
 $("env").onclick=async()=>{ if(busy) return; busy=true; const fresh=$("env").classList.contains("fresh"); if(!adminView) seen("opened:"+today(),true); record(todayNum); $("env").classList.remove("fresh");
   const a=still()?[]:openline(); if(!fresh) a.forEach(x=>x.playbackRate=1.6); await Promise.all(a.map(x=>x.finished));
-  const from=article().offsetHeight; env(false); a.forEach(x=>x.cancel()); if(!still()) unfold(from); busy=false; if(fresh&&!still()&&window.hearts){ hearts(); setTimeout(hearts,350); } };
+  const from=article().offsetHeight; env(false); a.forEach(x=>x.cancel()); if(!still()) unfold(from); busy=false; if(fresh&&!still()&&window.hearts){ hearts(); setTimeout(hearts,350); if(window.fireworks&&window.todayDay==="2027-01-01") fireworks(); } };
 $("peek").onclick=()=>{ try{ localStorage.removeItem("opened:"+today()); }catch{} env(true); };
 $("seal").onclick=async()=>{ if(busy) return; busy=true; env(true); $("env").scrollIntoView({block:"center"});
   if(!still()){ const a=timeline(); a.forEach(x=>{ x.currentTime=1900; x.reverse(); }); await Promise.all(a.map(x=>x.finished)); a.forEach(x=>x.cancel());
@@ -562,15 +562,15 @@ async function countdown(isAdmin,data){
   }
   clearInterval(timer); $("count").hidden=false; $("units").hidden=!next; article().classList.remove("soon");
   if(!next){ $("cmessage").textContent="No new letter is scheduled just yet ♡"; return; }
-  const at=cairoMidnight(next); let tried=0;
+  const at=cairoMidnight(next);
   const tick=()=>{
     const left=Math.max(0,Math.ceil((at-Date.now())/1000));
     const v={d:left/86400,h:left/3600%24,m:left/60%60,s:left%60};
     for(const k in v) $("u"+k).textContent=String(Math.floor(v[k])).padStart(2,"0");
-    $("cmessage").textContent=left?"Something is on its way…":"It’s here ♡";
+    $("cmessage").textContent=left?((window.xmasMsg&&xmasMsg(next))||"Something is on its way…"):"It’s here ♡";
     article().classList.toggle("soon",left>0&&left<21600);
     // Retry gently if this phone's clock is a little ahead of the database.
-    if(!left&&Date.now()-tried>5000){ tried=Date.now(); if(today()>=next) show(); }
+    if(!left&&Date.now()-(window.lastTry||0)>5000){ window.lastTry=Date.now(); if(today()>=next) show(); }
   };
   timer=setInterval(tick,1000); tick();
 }
@@ -590,7 +590,7 @@ async function show(){
   dress(now); $("slip").replaceChildren(slip(now));
   const got=data.filter(l=>l.day<=t).length, label=document.createElement("b"); // released letters only
   label.textContent=got?got+(got===1?" letter":" letters")+" delivered ♡":"Your first one is on its way ♡";
-  $("tally").replaceChildren("Your little collection",label);
+  $("tally").replaceChildren("Your little collection",label); window.todayDay=now?now.day:null; window.seasonDraw&&seasonDraw(data,t);
   adminView=isAdmin; env(isAdmin || (!!now && !seen("opened:"+t))); $("seal").hidden=!now && !isAdmin; $("peek").hidden=true; countdown(isAdmin,data);
   $("archive").replaceChildren(...data.filter(l=>l.day<t).map(l=>item(l)));
   loadBook(isAdmin); loadExtras(isAdmin);
@@ -607,4 +607,111 @@ $("edit").onsubmit=async e=>{
   editing=null; $("note").textContent="Saved ♡"; hearts(); $("edit").reset(); show();
 };
 if(db) show();
-</script></body></html>
+</script><script>
+// Winter season: December 24 to January 7 (Cairo). ?theme=season previews it, ?theme=off turns it off.
+(()=>{
+let pref=null; try{ pref=localStorage.getItem("design"); }catch{}
+const q=new URLSearchParams(location.search).get("theme")||({winter:"season",classic:"off"})[pref], d0=today();
+const ON=q==="season"||(q!=="off"&&d0>="2026-12-24"&&d0<="2027-01-07");
+// Admin-only picker: Auto (by date), Winter, Classic. Stored on this device only.
+window.addEventListener("load",()=>{ const a=document.getElementById("admin"); if(!a) return; const l=document.createElement("label"); l.style.cssText="display:block;margin:0 0 12px";
+  l.innerHTML='Design for this device <select id="dsel"><option value="">Auto (winter Dec 24 to Jan 7)</option><option value="winter">Winter (always)</option><option value="classic">Classic Vintage Candy (always)</option></select>';
+  a.prepend(l); const d=l.querySelector("select"); d.value=pref||""; d.onchange=()=>{ try{ d.value?localStorage.setItem("design",d.value):localStorage.removeItem("design"); }catch{} location.reload(); }; });
+if(!ON) return;
+const B=document.body; B.classList.add("xmas");
+document.head.insertAdjacentHTML("beforeend",'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap">');
+const A='<path d="M22 8l9 12h-5l8 10H10l8-10h-5z"/><rect x="20" y="30" width="4" height="5" fill="#7a4a2a"/>';
+ART.splice(0,ART.length,A,'<path d="M22 10q10 0 10 12l3 6H9l3-6q0-12 10-12z"/><circle cx="22" cy="31" r="3"/>','<path d="M26 34V16a6 6 0 1 0-12 0" fill="none" stroke="currentColor" stroke-width="5"/><path d="M26 30v-6M26 20v-6" stroke="#fff" stroke-width="2"/>','<path d="M14 36V20q0-8 8-8t8 8v16z"/><path d="M12 26q-3-4 1-6" fill="none" stroke="currentColor" stroke-width="4"/>','<circle cx="22" cy="24" r="10" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="22" cy="14" r="2.5" fill="#d84a4a"/>','<path d="M12 16h18v12q0 6-9 6t-9-6z"/><path d="M30 20h4q3 0 3 4t-6 4" fill="none" stroke="currentColor" stroke-width="3"/>','<path d="M16 34l-2-14 4-6M18 20l-4-2M28 34l2-14-4-6M26 20l4-2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="30" r="5"/>','<path d="M22 8l4 10 11 1-8 7 3 11-10-6-10 6 3-11-8-7 11-1z"/>');
+WORDS.splice(0,4,"NORTH POLE EXPRESS","SENT WITH LOVE","SEALED WITH LOVE","FROM OUR LITTLE WORLD"); MARK.splice(0,5,"❄","✦","★","❄","♥");
+const cap=c=>"url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 16' preserveAspectRatio='none'%3E%3Cpath d='M0 16Q4 3 11 10Q17-1 25 9Q32 2 40 10Q48-1 56 9Q63 3 70 10Q78 0 86 9Q93 3 100 13V16Z' fill='"+c+"' stroke='%23bcd2ea'/%3E%3C/svg%3E\")";
+const st=document.createElement("style"); st.textContent=`
+body.xmas{background:radial-gradient(#fff3 2px,#0000 2.5px) 0 0/34px 34px,linear-gradient(#1b2f57,#2a4a80) fixed;color:#fff6e8}
+body.xmas h1{font-family:'Mountains of Christmas',cursive;color:#ffe9a6;position:relative;padding:0 46px}
+body.xmas h1 svg{position:absolute;top:0;width:40px}body.xmas h1 .l{left:0}body.xmas h1 .r{right:0}
+body.xmas .paper:not(#comfort){background:#f6e9dc;color:#5a3a26;border:3px dashed #b5642a;box-shadow:0 10px 0 #7a4a2a;border-radius:34px;overflow:visible}
+body.xmas .paper:not(#comfort)::before{display:none}body.xmas h2{font-family:'Mountains of Christmas',cursive;color:#b8323b}
+body.xmas .tabs{position:relative;background:#fff6e8;box-shadow:0 4px 0 #b5642a;margin-top:18px}
+body.xmas .tabs::before,body.xmas #units div::before{content:"";position:absolute;left:8%;right:8%;top:-9px;height:16px;background:${cap('white')} 0 0/100% 100% no-repeat;pointer-events:none}
+body.xmas #units div{position:relative;color:#4a2a2a}body.xmas #units div::before{left:3px;right:3px;top:-7px;height:10px}body.xmas #units div{box-shadow:0 3px 0 #b5642a}
+body.xmas .tabs button[aria-pressed=true]{background:#b8323b}body.xmas #count p{color:#ffe9a6;font-family:'Mountains of Christmas',cursive}
+body.xmas article.sealed:not([data-style=x]){background:repeating-linear-gradient(135deg,#b8323b 0 13px,#fff6e8 13px 23px,#2f6b4a 23px 36px,#fff6e8 36px 46px);border:0;box-shadow:0 0 22px #e8b93f77,0 12px 24px #0007}
+body.xmas article.sealed::after,body.xmas #inside::before{content:"";position:absolute;left:4px;right:4px;top:-13px;height:26px;background:${cap('white')} 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 2px #0004);pointer-events:none;z-index:4}
+body.xmas #inside{position:relative}body.xmas #inside::before{top:-45px}
+#xl{position:fixed;left:0;right:0;top:0;height:34px;pointer-events:none;z-index:50}#xl svg{width:100%;height:34px}
+@keyframes xt{from{opacity:.5}to{opacity:1}}#xl circle.b{animation:xt 1.6s ease-in-out infinite alternate}#xl circle.b:nth-child(odd){animation-delay:.8s}
+.xf{position:fixed;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.8;pointer-events:none;z-index:40;animation:xfall linear infinite}
+@keyframes xfall{to{transform:translate(30px,105vh)}}
+@media (prefers-reduced-motion:reduce){.xf,#xl circle.b{animation:none;display:none}}
+body.xmas #inside h2{padding:0 54px;font-size:1.55rem;line-height:1.15}
+.xgb{position:absolute;left:calc(50% - 40px);top:-78px;width:80px;height:80px;border-radius:50%;background:#f6e9dc;border:5px solid #b5642a;display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none}
+.xrow{display:flex;justify-content:space-between;align-items:center;margin:6px 0}
+#xl{transition:opacity 1.4s,filter 1.4s}#xl.dim{opacity:.3;filter:grayscale(.6)}#xl.dim circle.b{animation:none}
+#season{display:flex;align-items:flex-end;justify-content:center;gap:18px;margin:12px 0;color:#fff6e8;text-align:center;font-size:.95rem}#season b{display:block;color:#ffe9a6}
+body.xmas #env.gift::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(#b8323b,#b8323b) center/100% 16px no-repeat,linear-gradient(#b8323b,#b8323b) center/16px 100% no-repeat;opacity:.92}
+body.xmas article[data-m="1"]{background:linear-gradient(135deg,#d9a93f,#fff0b3,#d9a93f);box-shadow:0 0 30px #ffd86bcc}body.xmas article[data-m="1"] #env .back{background:#14224a}
+body.xmas #login{background:#ffffff1f;backdrop-filter:blur(6px);border:1px solid #fff8;color:#fff6e8;border-radius:26px;box-shadow:0 0 28px #ffe08a66}
+body.xmas #comfort{background:radial-gradient(#ffb85c33,#0000 60%) 50% 0/140% 60% no-repeat,linear-gradient(#2b2745,#1d1e35)}
+body.xmas .slip{color:#5a3a26}body.xmas #env .to{z-index:5;color:#8c2a36;text-shadow:0 0 6px #fff}body.xmas #env.fresh::before{top:24px}
+.fw{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:60;animation:fwb 1.4s ease-out forwards}@keyframes fwb{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}`;
+st.textContent+=`
+#xl .b{fill:#262a40;animation:chase 4s linear infinite both}
+@keyframes chase{0%,20%{fill:var(--c);filter:drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 10px var(--c))}25%,100%{fill:#262a40;filter:none}}
+body.xmas h1 svg.l,body.xmas h1 svg.r{transform-origin:50% -28px;animation:sway 3.2s ease-in-out infinite alternate}body.xmas h1 svg.r{animation-delay:-1.6s}
+@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.xf.sh{animation-name:xfall,xshine;animation-timing-function:linear,ease-in-out;width:8px!important;height:8px!important}
+@keyframes xshine{0%,100%{box-shadow:0 0 0 0 #fff0;opacity:.8}50%{box-shadow:0 0 7px 3px #fff,0 0 16px 6px #bfe3ff;opacity:1}}
+@media (prefers-reduced-motion:reduce){#xl .b{animation:none;fill:var(--c)}body.xmas h1 svg{animation:none!important}.gbp{transition:none!important}.gbp svg{animation:none!important}}
+body.xmas{overflow-x:hidden}body.xmas main{padding:0 20px}
+body.xmas #login{position:relative;isolation:isolate}body.xmas #login::before{content:"";position:absolute;left:6%;right:6%;top:-11px;height:20px;background:${cap('white')} 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 2px #0004);z-index:2;pointer-events:none}
+#lettersView{position:relative}#lettersView>article{position:relative;z-index:1}#login .gbp{z-index:-1}
+.gbp{position:absolute;right:-44px;top:42%;width:66px;height:66px;padding:0;border:0;background:none;box-shadow:none;z-index:0;transform:translateX(-50px) rotate(-14deg);transition:transform .55s cubic-bezier(.3,1.5,.5,1);cursor:pointer}
+.gbp.out{transform:translateX(0) rotate(-14deg)}.gbp svg{width:100%;height:100%;overflow:visible}
+.gbp .mo,.gbp .sw{opacity:0}.gbp.scared .mo,.gbp.scared .sw{opacity:1}.gbp.scared .sm{opacity:0}.gbp .pu{transform-box:fill-box;transform-origin:center}.gbp.scared .pu{transform:scale(.55)}
+.gbp.scared svg{animation:shiver .12s linear 7}@keyframes shiver{25%{transform:translate(2px,-2px) rotate(5deg)}75%{transform:translate(-2px,1px) rotate(-5deg)}}
+.gbp .bub{position:absolute;left:-26px;top:-8px;padding:1px 7px;border-radius:10px;background:#fff6e8;color:#b8323b;font:700 12px 'Nunito',sans-serif;opacity:0;transform:scale(.6);transition:.2s}.gbp.scared .bub{opacity:1;transform:none}
+body.xmas #env .back{background:repeating-linear-gradient(135deg,#b8323b 0 18px,#fff6e8 18px 22px,#2f6b4a 22px 40px,#fff6e8 40px 44px);box-shadow:inset 0 0 0 3px #e8b93f}
+body.xmas #env .pocket path:first-child{fill:#9b2330}body.xmas #env .pocket path:nth-child(2){fill:#2c6a49;stroke:#e8b93f}body.xmas #env .flap path{fill:#c8323f;stroke:#e8b93f}
+body.xmas #env::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:20px;background:linear-gradient(#e8b93f,#e8b93f) 50% 0/18px 100% no-repeat,linear-gradient(#e8b93f,#e8b93f) 0 58%/100% 18px no-repeat}
+body.xmas #env.gift::after{background:linear-gradient(#fff6e8,#fff6e8) 50% 0/18px 100% no-repeat,linear-gradient(#fff6e8,#fff6e8) 0 58%/100% 18px no-repeat}
+body.xmas #env .to{left:50%;width:max-content;transform:translateX(-50%);padding:1px 14px;border-radius:14px;background:#fff6e8;color:#8c2a36;text-shadow:none;bottom:14px}
+`;document.head.append(st);
+const star=(c,x,k)=>`<circle class="b" cx="${x}" cy="${12+(x/34|0)%2*6}" r="6" style="--c:${c};animation-delay:${k}s"/>`;
+B.insertAdjacentHTML("afterbegin",`<div id="xl" aria-hidden="true"><svg viewBox="0 0 390 34" preserveAspectRatio="none"><path d="M0 8Q100 22 195 8T390 8" stroke="#b9a98a" fill="none" stroke-width="2"/>${[...Array(12)].map((_,i)=>star(["#ff3b3b","#ffd22e","#2fd36b","#ff9d2e"][i%4],18+i*32,i%4)).join("")}</svg></div>`);
+const sock=(c,k)=>`<svg class="${k}" viewBox="0 0 34 50" aria-hidden="true" style="overflow:visible"><path d="M17 6V-28" stroke="#b9a98a" stroke-width="1.6"/><circle cx="17" cy="6" r="2" fill="#e8b93f"/><path d="M8 6h16v20l8 8q3 7-3 10-6 4-12-1L8 28z" fill="${c}"/><rect x="6" y="4" width="20" height="8" rx="3" fill="#fff6e8"/></svg>`;
+document.querySelector("h1").insertAdjacentHTML("afterbegin",sock("#b8323b","l")+sock("#2f6b4a","r"));
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches) for(let i=0;i<30;i++){ const f=document.createElement("i"); f.className="xf"; f.style.cssText=`left:${Math.random()*100}%;animation-duration:${9+Math.random()*9}s;animation-delay:-${Math.random()*14}s;width:${3+Math.random()*4}px;height:${3+Math.random()*4}px`; if(i%15===7){ f.classList.add("sh"); f.style.animationDuration=(9+Math.random()*9)+"s,2.8s"; } B.append(f); }
+
+const GBS='<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#c9722c" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"><circle cx="32" cy="15" r="9"/><path d="M26 24h12l12-5 4 6-13 9 4 20h-8l-5-9-5 9h-8l4-20-13-9 4-6z"/></g><circle cx="29" cy="14" r="3.2" fill="#fff"/><circle cx="35" cy="14" r="3.2" fill="#fff"/><circle class="pu" cx="27.8" cy="15" r="1.6" fill="#3a2418"/><circle class="pu" cx="33.8" cy="15" r="1.6" fill="#3a2418"/><path class="sm" d="M28 19q4 3 8 0" stroke="#d84a4a" stroke-width="1.6" fill="none"/><ellipse class="mo" cx="32" cy="20" rx="2.6" ry="3.4" fill="#5a1a1a"/><path class="sw" d="M43 6q3 4 0 6q-3-2 0-6" fill="#7ec8ff"/><circle cx="32" cy="32" r="1.8" fill="#d84a4a"/><circle cx="32" cy="38" r="1.8" fill="#d84a4a"/></svg><span class="bub" aria-hidden="true">AAH!</span>';
+function biscuit(host){ const b=document.createElement("button"); b.type="button"; b.className="gbp"; b.setAttribute("aria-label","A gingerbread biscuit peeking out"); b.innerHTML=GBS; host.append(b); let t1,t2;
+  const api={el:b,out(){ b.classList.add("out"); },away(){ clearTimeout(t1); clearTimeout(t2); b.classList.remove("out","scared"); },
+    scare(back=4200){ if(!b.classList.contains("out")) return; clearTimeout(t1); clearTimeout(t2); b.classList.add("scared"); t1=setTimeout(()=>b.classList.remove("out"),800); t2=setTimeout(()=>{ b.classList.remove("scared"); api.out(); },800+back); }};
+  b.onclick=()=>api.scare(); return api; }
+const gl=biscuit(document.getElementById("login")); setTimeout(gl.out,1200);
+const lv=document.getElementById("lettersView"), gp=biscuit(lv), art=lv.querySelector(":scope>article");
+const place=()=>{ gp.el.style.top=(art.offsetTop+art.offsetHeight*.4)+"px"; }; new ResizeObserver(place).observe(art); place();
+new MutationObserver(()=>{ if(!document.getElementById("app").hidden) setTimeout(()=>{ place(); gp.out(); },1500); }).observe(document.getElementById("app"),{attributes:true,attributeFilter:["hidden"]});
+new MutationObserver(()=>{ gp.away(); setTimeout(()=>{ place(); gp.out(); },$("env").hidden?1400:700); }).observe($("env"),{attributes:true,attributeFilter:["hidden"]});
+$("env").addEventListener("click",()=>gp.scare(2800),true);
+const DAYS=[...Array(15)].map((_,i)=>new Date(Date.UTC(2026,11,24+i)).toISOString().slice(0,10));
+window.seasonDraw=(data,t)=>{
+  const got=DAYS.map(d=>d<=t&&data.some(l=>l.day===d)), left=Math.max(1,Math.min(15,DAYS.indexOf("2027-01-07")-Math.max(0,DAYS.indexOf(t))+1)), sc=Math.max(.3,left/15);
+  const pos=[[75,16],[62,44],[88,44],[52,72],[75,66],[98,72],[40,100],[62,94],[88,94],[110,100],[30,128],[52,122],[75,120],[98,122],[120,128]];
+  const tree=`<svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="${got.filter(Boolean).length} ornaments"><path d="M75 4l38 52h-20l42 56H15l42-56H37z" fill="#2f6b4a"/><rect x="68" y="112" width="14" height="26" fill="#7a4a2a"/>${pos.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6" fill="${got[i]?["#e0544f","#e8b93f","#5b8fc7","#f6e3a8","#fff"][i%5]:"none"}" stroke="${got[i]?"#fff":"#ffffff66"}" stroke-dasharray="${got[i]?0:2}"/>`).join("")}</svg>`;
+  const heart=`<svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label="${left} days left"><ellipse cx="55" cy="100" rx="${14+(1-sc)*34}" ry="5" fill="#a9c8ee" opacity=".7"/><g transform="translate(55 98) scale(${sc}) translate(-55 -98)"><path d="M55 96C14 66 28 24 55 44C82 24 96 66 55 96Z" fill="#cfe7ff" stroke="#fff" stroke-width="2"/><path d="M38 40q8-6 12 0" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/></g></svg>`;
+  let el=document.getElementById("season"); if(!el){ el=document.createElement("div"); el.id="season"; document.getElementById("tally").after(el); }
+  el.innerHTML=`<div>${tree}<b>${got.filter(Boolean).length} of 15 ornaments</b></div><div>${heart}<b>${left===1?"Last day of winter ♡":left+" days of winter left"}</b></div>`;
+};
+const GB='<svg width="62" height="62" viewBox="0 0 64 64" aria-hidden="true"><g fill="#c9722c" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"><circle cx="32" cy="15" r="9"/><path d="M26 24h12l12-5 4 6-13 9 4 20h-8l-5-9-5 9h-8l4-20-13-9 4-6z"/></g><circle cx="29" cy="14" r="1.4" fill="#3a2418"/><circle cx="35" cy="14" r="1.4" fill="#3a2418"/><path d="M28 18q4 3 8 0" stroke="#d84a4a" stroke-width="1.6" fill="none"/><circle cx="32" cy="32" r="1.8" fill="#d84a4a"/><circle cx="32" cy="38" r="1.8" fill="#d84a4a"/></svg>';
+const tr=c=>`<svg width="16" height="20" viewBox="0 0 22 28" aria-hidden="true"><path d="M11 2l8 9h-4l6 8H1l6-8H3z" fill="${c}"/><rect x="9.5" y="19" width="3" height="5" fill="#7a4a2a"/></svg>`;
+const cr=()=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b8fc7" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">'+[0,1,2,3,4,5].map(k=>`<g transform="rotate(${k*60} 12 12)"><path d="M12 12V2M12 6l-3-3M12 6l3-3"/></g>`).join("")+'</svg>';
+const sr=()=>'<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#e8b93f"/></svg>';
+const rows=n=>[...Array(13)].map((_,i)=>n%2?tr(i%2?"#b8323b":"#2f6b4a"):(i%2?sr():cr())).join("");
+const ins=$("inside"); ins.insertAdjacentHTML("afterbegin",'<div class="xgb">'+GB+'</div>'); ins.querySelector("#today").insertAdjacentHTML("beforebegin",'<div class="xrow" id="xr1"></div>'); ins.querySelector("#today").insertAdjacentHTML("afterend",'<div class="xrow" id="xr2"></div>');
+const lit=()=>document.getElementById("xl").classList.toggle("dim",!$("env").hidden); new MutationObserver(lit).observe($("env"),{attributes:true,attributeFilter:["hidden"]}); lit();
+window.xmasDress=l=>{ ["xr1","xr2"].forEach(id=>document.getElementById(id).innerHTML=l?rows(l.number):""); setTimeout(lit,0); const gift=l&&["2026-12-24","2026-12-25","2026-12-31"].includes(l.day), mid=l&&l.day==="2027-01-01";
+  $("env").classList.toggle("gift",!!gift); $("env").parentElement.dataset.m=mid?"1":"0"; if(mid) part(".to").textContent="Midnight letter · tap to open"; };
+window.xmasMsg=n=>n==="2027-01-01"?"Midnight is coming… a special letter is on its way":null;
+window.fireworks=()=>{ for(let b=0;b<6;b++) for(let i=0;i<14;i++){ const p=document.createElement("i"),a=i/14*6.283,r=60+Math.random()*60,cx=15+Math.random()*70,cy=15+Math.random()*40; p.className="fw"; p.style.cssText=`left:${cx}%;top:${cy}%;background:${["#ffd86b","#fff","#e0544f","#7ee8fa"][i%4]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px;animation-delay:${b*.25}s`; B.append(p); setTimeout(()=>p.remove(),2200); } };
+})();
+</script>
+</body></html>
