@@ -654,15 +654,15 @@ body.xmas #comfort{background:radial-gradient(#ffb85c33,#0000 60%) 50% 0/140% 60
 body.xmas .slip{color:#5a3a26}body.xmas #env .to{z-index:5;color:#8c2a36;text-shadow:0 0 6px #fff}body.xmas #env.fresh::before{top:24px}
 .fw{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:60;animation:fwb 1.4s ease-out forwards}@keyframes fwb{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}`;
 st.textContent+=`
-#xl .b{fill:#262a40;animation:chase 4s linear infinite both}
+#xl circle.b{fill:#262a40;animation:chase 4s linear infinite both}
 @keyframes chase{0%,20%{fill:var(--c);filter:drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 10px var(--c))}25%,100%{fill:#262a40;filter:none}}
 body.xmas h1 svg.l,body.xmas h1 svg.r{transform-origin:50% -28px;animation:sway 3.2s ease-in-out infinite alternate}body.xmas h1 svg.r{animation-delay:-1.6s}
 @keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 .xf.sh{animation-name:xfall,xshine;animation-timing-function:linear,ease-in-out;width:8px!important;height:8px!important}
 @keyframes xshine{0%,100%{box-shadow:0 0 0 0 #fff0;opacity:.8}50%{box-shadow:0 0 7px 3px #fff,0 0 16px 6px #bfe3ff;opacity:1}}
-@media (prefers-reduced-motion:reduce){#xl .b{animation:none;fill:var(--c)}body.xmas h1 svg{animation:none!important}.gbp{transition:none!important}.gbp svg{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#xl circle.b{animation:none;fill:var(--c);display:inline}body.xmas h1 svg{animation:none!important}.gbp{transition:none!important}.gbp svg{animation:none!important}}
 body.xmas{overflow-x:hidden}body.xmas main{padding:0 20px}
-body.xmas #login{position:relative;isolation:isolate}body.xmas #login::before{content:"";position:absolute;left:6%;right:6%;top:-11px;height:20px;background:${cap('white')} 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 2px #0004);z-index:2;pointer-events:none}
+body.xmas #login{position:relative;isolation:isolate}body.xmas #login::before{display:block!important;content:"";position:absolute;left:6%;right:6%;top:-11px;height:20px;background:${cap('white')} 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 2px #0004);z-index:2;pointer-events:none}
 #lettersView{position:relative}#lettersView>article{position:relative;z-index:1}#login .gbp{z-index:-1}
 .gbp{position:absolute;right:-44px;top:42%;width:66px;height:66px;padding:0;border:0;background:none;box-shadow:none;z-index:0;transform:translateX(-50px) rotate(-14deg);transition:transform .55s cubic-bezier(.3,1.5,.5,1);cursor:pointer}
 .gbp.out{transform:translateX(0) rotate(-14deg)}.gbp svg{width:100%;height:100%;overflow:visible}
