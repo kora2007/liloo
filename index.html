@@ -156,6 +156,7 @@ body.xmas #msleep{color:#ffe9a6}
 @keyframes stretch{45%{transform:scale(.94,1.09)}75%{transform:scale(1.04,.96)}}
 @keyframes jolt{15%{transform:translateY(-8px) rotate(-7deg)}35%{transform:rotate(7deg)}55%{transform:rotate(-5deg)}75%{transform:rotate(3deg)}}
 @keyframes zz{0%{opacity:0;transform:translate(0,6px) scale(.6)}40%{opacity:1}100%{opacity:0;transform:translate(12px,-18px) scale(1.2)}}
+#rbanner{border:1.5px solid #b8323b;background:#fffaf0;color:#4a2430}#rinbox{margin:0 0 16px;color:#3d2b30}#rinbox h3{margin:0 0 4px;font-size:1.15rem}
 .thread{margin:12px 0;text-align:left;color:#3d2b30}.thread .msg{background:#fffaf0;border:1px solid #d9c3b6;border-radius:14px;padding:6px 12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .thread .msg.mine{margin-left:24px;background:#f6e3a8}.thread small{display:block;opacity:.7}.thread button{width:auto;padding:5px 16px;font-size:.95rem}
 .mini{width:auto;padding:4px 14px;font-size:.95rem;margin-right:6px}
@@ -168,15 +169,17 @@ body.xmas #msleep{color:#ffe9a6}
 <div id="app" hidden>
 <div class="tabs"><button type="button" id="toLetters" aria-pressed="true">Letters</button><button type="button" id="toBook" aria-pressed="false">Memory book</button><button type="button" id="toComfort" aria-pressed="false">When words are hard</button></div>
 <div id="lettersView">
+<button type="button" id="rbanner" class="quiet" hidden></button>
 <article class="paper"><button type="button" id="env" hidden aria-label="Open today’s letter"><span class="back"></span><span class="sheet">A little letter ♡</span><svg class="pocket" aria-hidden="true" viewBox="0 0 330 300" preserveAspectRatio="none"><path d="M0 0L165 170L0 300Z M330 0L165 170L330 300Z" fill="#f7ecdc"/><path d="M0 300L165 155L330 300Z" fill="#fbf5e9" stroke="#d9c3b6" stroke-width="2"/></svg><svg class="flap" aria-hidden="true" viewBox="0 0 330 174" preserveAspectRatio="none"><path d="M0 0L150 160Q165 176 180 160L330 0Z" fill="#f1e4d3" stroke="#d9c3b6" stroke-width="2"/></svg><span class="half l">♥</span><span class="half rt">♥</span><span class="stampslot"></span><span class="to">For you, today · tap to open</span></button>
 <div id="inside"><span id="stamp"></span><p id="date" class="chip"></p><h2>Today’s little letter</h2><p id="today" class="letter"></p><div id="pm"></div><div id="todayReply"></div><button type="button" id="seal" hidden>Seal the envelope</button></div></article>
-<div id="missbox" hidden><div id="mstage"><p id="msay" role="status"></p><button type="button" id="mbis" aria-label="The biscuit"></button><button type="button" id="missbtn">miss you</button></div><div id="msleep"><p>i’m all sleepyy now… see you tmrww ♡ (still missing me? call me)</p></div></div>
+<div id="missbox" hidden><div id="mstage"><p id="msay" role="status"></p><button type="button" id="mbis" aria-label="The biscuit"></button><button type="button" id="missbtn">miss me?</button></div><div id="msleep"><p>i’m all sleepyy now… see you tmrww ♡ (still missing me? call me)</p></div></div>
 <div id="slip"></div>
 <div id="tally"></div>
 <div id="count" hidden><p id="cmessage"></p><div id="units" role="timer" aria-label="Time until the next letter"><div><b id="ud">00</b><small>days</small></div><div><b id="uh">00</b><small>hours</small></div><div><b id="um">00</b><small>minutes</small></div><div><b id="us">00</b><small>seconds</small></div></div></div>
 <button type="button" id="peek" class="quiet" hidden>Preview the envelope</button>
 <section class="paper"><h2>Just between us</h2><div id="archive"></div></section>
 <section id="admin" class="paper" hidden><h2>Letter desk</h2>
+<div id="rinbox"></div>
 <form id="edit"><input id="day" type="date" aria-label="Date">
 <textarea id="body" rows="8" required placeholder="Write your letter" aria-label="Letter"></textarea>
 <label class="tick"><input type="checkbox" id="ropen">Let her reply to this letter</label>
@@ -445,21 +448,36 @@ const g=id=>document.getElementById(id);
 const el=(t,x,c)=>{const e=document.createElement(t); if(x) e.textContent=x; if(c) e.className=c; return e;};
 const btn=(t,f,c)=>{const b=el("button",t,c); b.type="button"; b.onclick=()=>f(b); return b;};
 const sure=(f)=>btn("Delete",b=>{ if(b.textContent==="Delete") b.textContent="Tap again to delete"; else f(); },"mini quiet");
-let replies=[], admin=false, count=0, hide=null, busy=false, day="";
+let replies=[], letters=[], admin=false, count=0, hide=null, busy=false, day="";
 function thread(box,l){
   const mine=r=>r.from_admin===admin, list=replies.filter(r=>r.letter_number===l.number);
   box.replaceChildren();
   list.forEach(r=>{ const m=el("div",null,"msg"+(mine(r)?" mine":""));
     m.append(el("small",(mine(r)?"You":admin?"Her":"Me ♡")+" · "+when(r.created_at)),el("span",r.body));
-    if(admin) m.append(sure(async()=>{ const {error}=await db.from("replies").delete().eq("id",r.id); if(!error){ replies=replies.filter(x=>x!==r); thread(box,l); } }));
+    if(admin) m.append(sure(async()=>{ const {error}=await db.from("replies").delete().eq("id",r.id); if(!error){ replies=replies.filter(x=>x!==r); thread(box,l); inbox(); } }));
     box.append(m); });
   if(!l.reply_open) return;
   const t=el("textarea"), note=el("p"); t.rows=2; t.maxLength=500; t.placeholder="Write back…"; t.setAttribute("aria-label","Your reply");
   box.append(t,btn("Send ♡",async b=>{ const body=t.value.trim(); if(!body) return; b.disabled=true;
     const {error}=await db.from("replies").insert({letter_number:l.number,body,from_admin:admin});
     if(error){ note.textContent="Not sent. Your words are still here; try again."; b.disabled=false; return; }
-    await load(); thread(box,l); window.hearts&&hearts(); }),note);
+    await load(); thread(box,l); inbox(); window.hearts&&hearts(); }),note);
 }
+// Admin only: what has she written, and which letters still wait for an answer.
+function inbox(){
+  const top=g("rbanner"), box=g("rinbox"); top.hidden=!admin; if(!admin){ box.replaceChildren(); return; }
+  const open=new Set([...box.querySelectorAll("details[open]")].map(d=>d.dataset.n));
+  const list=letters.map(l=>{ const r=replies.filter(x=>x.letter_number===l.number); return r.length?{l,r,last:r[r.length-1]}:null; }).filter(Boolean)
+    .sort((a,b)=>(a.last.from_admin-b.last.from_admin)||b.last.created_at.localeCompare(a.last.created_at));
+  const n=list.filter(x=>!x.last.from_admin).length;
+  const title=n?"💌 "+n+(n===1?" letter is":" letters are")+" waiting for your answer":list.length?"You’ve answered every reply ♡":"No replies yet";
+  top.textContent=n?title+". Tap to read":title;
+  top.onclick=()=>{ box.scrollIntoView({behavior:"smooth"}); };
+  box.replaceChildren(el("h3",title), ...list.map(x=>{ const d=el("details"), b=el("div",null,"thread"); d.dataset.n=x.l.number;
+    d.append(el("summary",(x.last.from_admin?"✓ Answered":"● Waiting for you")+": letter No. "+x.l.number+", "+new Date(x.l.day+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})+" ("+x.r.length+(x.r.length>1?" messages)":" message)")),b);
+    thread(b,x.l); d.open=open.has(String(x.l.number)); return d; }));
+}
+window.replyState=l=>{ const r=replies.filter(x=>x.letter_number===l.number); return !r.length?" · No reply":r[r.length-1].from_admin?" · Replied ✓":" · 💌 Her reply is waiting"; };
 window.replyBox=(parent,l,isAdminList)=>{
   if(isAdminList&&parent.id!=="todayReply"){
     const lab=el("label",null,"tick"), c=el("input"); c.type="checkbox"; c.checked=!!l.reply_open; lab.append(c,"Let her reply");
@@ -487,7 +505,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let naps=0, last=null, gen=0;
 const st=()=>g("mstage").classList;
 function say(t){ const p=g("msay"); p.classList.toggle("on",!!t); if(t) p.textContent=t; }
-function awake(){ st().remove("up","zz","cover","cross","yw","wipe"); say(""); g("msleep").classList.remove("on"); naps=0; busy=false; g("missbtn").textContent=count?"miss youuuu":"miss you"; }
+function awake(){ st().remove("up","zz","cover","cross","yw","wipe"); say(""); g("msleep").classList.remove("on"); naps=0; busy=false; g("missbtn").textContent=count?"miss meeee?":"miss me?"; }
 async function sleepNow(){ const me=++gen; busy=true; naps=0; say(""); st().remove("up"); st().add("zz","yw"); st().remove("zz"); st().add("up");
   await wait(1400); if(me!==gen) return; st().remove("up","yw"); st().add("zz"); g("msleep").classList.add("on"); await wait(900); if(me===gen) busy=false; }
 function state(){ clearTimeout(hide); gen++; if(count>=2) return sleepNow(); awake(); }
@@ -529,7 +547,7 @@ async function presses(){
   g("presses").replaceChildren(...Object.entries(days).map(([d,t])=>el("p",d+": "+t.length+(t.length>1?" times":" time")+" ("+t.reverse().join(", ")+")")));
   if(!data.length) g("presses").textContent="No presses yet.";
 }
-window.loadMore=async isAdmin=>{ admin=isAdmin; await load(); refresh(); if(admin){ lines(); presses(); } };
+window.loadMore=async(isAdmin,data)=>{ admin=isAdmin; letters=data||[]; await load(); inbox(); refresh(); if(admin){ lines(); presses(); } };
 })();
 </script>
 <script>
@@ -617,8 +635,8 @@ const record=n=>{ if(adminView||!n) return; try{ Promise.resolve(db.rpc("record_
 const when=iso=>new Date(iso).toLocaleString("en-US",{timeZone:"Africa/Cairo",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 function item(l, admin){
   const d=document.createElement("details"), s=document.createElement("summary"), p=document.createElement("p");
-  s.textContent = l.day + (admin && l.day>today() ? " (upcoming)" : "") + (admin && l.day<=today() ? (opens[l.number]?" · Opened "+when(opens[l.number]):" · Not opened yet") : "");
-  p.className="letter"; p.textContent=l.body; s.prepend(stamp(l.number)); d.append(s,postmark(l),p,slip(l)); d.addEventListener("toggle",()=>{ if(d.open) record(l.number); });
+  s.textContent = l.day + (admin && l.day>today() ? " (upcoming)" : "") + (admin && l.day<=today() ? (opens[l.number]?" · Opened "+when(opens[l.number]):" · Not opened yet") : "") + (admin && l.day<=today() && window.replyState ? replyState(l) : "");
+  p.className="letter"; p.textContent=l.body; s.prepend(stamp(l.number)); d.append(s,postmark(l),p,slip(l)); window.replyBox&&replyBox(d,l,admin); d.addEventListener("toggle",()=>{ if(d.open) record(l.number); });
   if(admin){
     const e=document.createElement("button"), x=document.createElement("button");
     e.textContent="Edit"; x.textContent="Delete"; x.className="quiet";
@@ -716,9 +734,8 @@ async function show(){
   if(error){ $("today").textContent="Couldn’t fetch the letters. Refresh to try again."; return; }
   const t=today(); $("date").textContent=new Date(t+"T12:00").toLocaleDateString("en-US",{month:"long",day:"numeric"});
   const now=data.find(l=>l.day===t);
-  const party=!now&&t>=HINT_DAY; // from the hint day until the next letter arrives
-  $("today").textContent=now?now.body:party?"CONGRATULATIONS FOR KNOWING THE PASSWORD, LOVE YOUUU ♡":"No letter for today yet.";
-  $("today").classList.toggle("party",party); todayNum=now?now.number:null; if(party&&!window.partied){ window.partied=true; window.hearts&&hearts(); }
+  $("today").textContent=now?now.body:"No letter for today yet.";
+  todayNum=now?now.number:null;
   $("stamp").replaceChildren(...(now?[stamp(now.number)]:[])); part(".stampslot").replaceChildren(...(now?[stamp(now.number),postmark(now)]:[]));
   $("pm").replaceChildren(...(now?[postmark(now)]:[]));
   dress(now); $("slip").replaceChildren(slip(now));
@@ -726,7 +743,7 @@ async function show(){
   label.textContent=got?got+(got===1?" letter":" letters")+" delivered ♡":"Your first one is on its way ♡";
   $("tally").replaceChildren("Your little collection",label); window.todayDay=now?now.day:null; window.seasonDraw&&seasonDraw(data,t);
   adminView=isAdmin; env(isAdmin || (!!now && !seen("opened:"+t))); $("seal").hidden=!now && !isAdmin; $("peek").hidden=true; countdown(isAdmin,data);
-  window.loadMore&&await loadMore(isAdmin);
+  window.loadMore&&await loadMore(isAdmin,data);
   $("todayReply").replaceChildren(); if(now&&window.replyBox) replyBox($("todayReply"),now,isAdmin);
   $("archive").replaceChildren(...data.filter(l=>l.day<t).map(l=>item(l)));
   loadBook(isAdmin); loadExtras(isAdmin);
