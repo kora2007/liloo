@@ -130,6 +130,9 @@ article.sealed[data-style="gilt"]{background:#fbf5e9;box-shadow:inset 0 0 0 2px 
 #lightbox{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#000e}
 #lightbox img{max-width:100%;max-height:100%;object-fit:contain}
 #lightbox span{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:18px;color:#fff;font-size:2rem}
+.hd{display:block;font:600 1.6rem/1.3 'Dancing Script',cursive}
+#fmt{display:flex;gap:6px}#fmt button{margin:0;padding:6px}
+#pv{border:1px dashed #b89c86;border-radius:14px;padding:10px;min-height:2em;text-align:left}
 </style></head><body><main>
 <h1>Our Little Private World ♡</h1>
 <form id="login" class="paper"><p>A little love, every single day.</p>
@@ -147,12 +150,15 @@ article.sealed[data-style="gilt"]{background:#fbf5e9;box-shadow:inset 0 0 0 2px 
 <button type="button" id="peek" class="quiet" hidden>Preview the envelope</button>
 <section class="paper"><h2>Just between us</h2><div id="archive"></div></section>
 <section id="admin" class="paper" hidden><h2>Letter desk</h2>
+<button type="button" id="nyb">✨ Edit the New Year letter (photos and voice)</button>
 <form id="edit"><input id="day" type="date" aria-label="Date">
+<div id="fmt"><button type="button" data-m="**"><b>Bold</b></button><button type="button" data-m="__"><i>Italic</i></button><button type="button" data-m="++"><u>Under</u></button><button type="button" data-m="~~"><s>Strike</s></button><button type="button" data-m="# ">Title</button></div>
 <textarea id="body" rows="8" required placeholder="Write your letter" aria-label="Letter"></textarea>
 <div id="nym" hidden><p class="hint">New Year letter only: tap in the text where you want it, then add. Keep the ⟦ ⟧ marks as they are; delete a mark to remove that item.</p>
 <label class="pick">Add photo <input type="file" id="nyp" accept="image/*"></label>
 <label class="pick">Add voice file <input type="file" id="nyv" accept="audio/*,.m4a"></label>
 <button type="button" id="nyr" class="quiet">🎙 Record a voice message</button></div>
+<p class="meta">Preview:</p><div id="pv" class="letter"></div>
 <button>Save letter</button><button type="button" id="cancel" class="quiet">Clear</button></form>
 <button type="button" id="dsave" class="quiet">Save as draft instead</button><p id="note" role="status"></p><details><summary>Drafts waiting for you</summary><div id="drafts"></div></details><div id="all"></div></section>
 </div>
@@ -431,15 +437,53 @@ function voice(d){ const w=document.createElement("span"), b=document.createElem
   a.onended=()=>{ bar.style.setProperty("--p","0%"); b.textContent="▶"; };
   w.append(b,bar,t); return w; }
 const MARK_=/⟦(photo|voice):(data:[^⟧]+)⟧/g;
-window.rich=(el,text)=>{ const p=String(text).split(MARK_); el.textContent=""; el.append(p[0]);
-  for(let i=1;i<p.length;i+=3) el.append(p[i]==="photo"?photo(p[i+1]):voice(p[i+1]), p[i+2]); };
+const TAG={"**":"b","__":"i","++":"u","~~":"s"};
+function inline(el,t){ const m=/(\*\*|__|\+\+|~~)(?=\S)(.*?\S)\1/.exec(t); if(!m) return el.append(t);
+  const x=document.createElement(TAG[m[1]]); inline(x,m[2]); el.append(t.slice(0,m.index),x); inline(el,t.slice(m.index+m[0].length)); }
+function styled(el,t){ const lines=t.split("\n"); let head=false;
+  lines.forEach((l,i)=>{ if(i&&!head) el.append("\n"); head=l.startsWith("# ");
+    if(head){ const h=document.createElement("span"); h.className="hd"; inline(h,l.slice(2)); el.append(h); } else inline(el,l); }); }
+window.rich=(el,text)=>{ const p=String(text).split(MARK_); el.textContent=""; styled(el,p[0]);
+  for(let i=1;i<p.length;i+=3){ el.append(p[i]==="photo"?photo(p[i+1]):voice(p[i+1])); styled(el,p[i+2]); } };
+const preview=()=>rich(g("pv"),nyPack(g("body").value));
+g("body").addEventListener("input",preview);
+g("edit").addEventListener("reset",()=>setTimeout(preview,0));
+g("fmt").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const t=g("body"), m=b.dataset.m, a=t.selectionStart, z=t.selectionEnd, v=t.value;
+  if(m==="# "){ const at=v.lastIndexOf("\n",a-1)+1; t.setRangeText(v.startsWith(m,at)?"":m,at,v.startsWith(m,at)?at+2:at,"preserve"); }
+  else if(a===z) return void(g("note").textContent="Select some words first, then tap the style.");
+  else t.setRangeText(v.slice(a,z).replace(/^(\s*)(.*?)(\s*)$/gm,(x,l,w,r)=>w?l+m+w+m+r:x),a,z,"select");
+  preview(); };
+// Turns copied formatting (Apple Notes, Word, web pages) into the same marks.
+window.fromHTML=html=>{ const f=document.createElement("iframe"); f.setAttribute("sandbox","allow-same-origin"); f.style.cssText="position:absolute;left:-9999px"; document.body.append(f);
+  const src=new DOMParser().parseFromString(html,"text/html"); src.querySelectorAll("script,img,link,iframe,object,meta,video,audio,source,svg").forEach(x=>x.remove());
+  const d=f.contentDocument; d.open(); d.write("<!doctype html>"+src.documentElement.outerHTML.replace(/url\(|@import/gi,"x")); d.close();
+  const lines=[[]], nl=()=>lines.push([]), brk=()=>{ if(lines[lines.length-1].length) nl(); };
+  const walk=(n,st)=>{ if(n.nodeType===3){ const pre=f.contentWindow.getComputedStyle(n.parentElement).whiteSpace.startsWith("pre");
+      (pre?n.data:n.data.replace(/\s+/g," ")).split("\n").forEach((t,i)=>{ if(i) nl(); if(t&&(t.trim()||lines[lines.length-1].length)) lines[lines.length-1].push({t,...st}); }); return; }
+    if(n.nodeType!==1||/^(STYLE|TITLE|HEAD)$/.test(n.tagName)) return;
+    if(n.tagName==="BR"){ if(n.parentElement.childNodes.length>1) nl(); return; }
+    const c=f.contentWindow.getComputedStyle(n), dec=c.textDecorationLine, h=st.h||/^H[1-3]$/.test(n.tagName)||parseFloat(c.fontSize)>=19;
+    const next={h,b:parseInt(c.fontWeight)>=600,i:c.fontStyle==="italic",u:st.u||dec.includes("underline"),s:st.s||dec.includes("line-through")};
+    const block=/block|list-item|table-row/.test(c.display);
+    if(block) brk(); if(n.tagName==="LI") lines[lines.length-1].push({t:"• ",...st});
+    n.childNodes.forEach(x=>walk(x,next));
+    if(block){ if(n.tagName==="P"||n.tagName==="DIV"&&n.textContent===""&&n.querySelector("br")) nl(); else brk(); } };
+  walk(d.body,{}); f.remove();
+  return lines.map(l=>{ const head=l.some(r=>r.h), runs=[]; l.forEach(r=>{ const k=[!head&&r.b,r.i,r.u,r.s].map(Number).join(""), last=runs[runs.length-1]; if(last&&(last.k===k||!r.t.trim())) last.t+=r.t; else runs.push({k,t:r.t}); });
+    const out=runs.map(r=>{ const [,a,w,z]=r.t.match(/^(\s*)(.*?)(\s*)$/); if(!w) return r.t; const m=["**","__","++","~~"].filter((x,i)=>r.k[i]==="1"); return a+m.join("")+w+m.slice().reverse().join("")+z; }).join("").replace(/\s+$/,"");
+    return head&&out.trim()?"# "+out.trim():out; }).join("\n").replace(/\n{3,}/g,"\n\n").trim(); };
+g("body").addEventListener("paste",e=>{ const html=e.clipboardData&&e.clipboardData.getData("text/html"); if(!html) return;
+  const t=fromHTML(html); if(!/\*\*|__|\+\+|~~|^# /m.test(t)) return; e.preventDefault(); const b=g("body"); b.setRangeText(t,b.selectionStart,b.selectionEnd,"end"); preview(); });
+g("nyb").onclick=async()=>{ const {data,error}=await db.from("letters").select("day,body").eq("day",DAY);
+  if(error||!data.length) return void(g("note").textContent="Couldn’t load the New Year letter.");
+  editing=DAY; g("day").value=DAY; g("body").value=nyLoad(data[0].body); toggle(); preview(); g("note").textContent="Editing the New Year letter."; g("fmt").scrollIntoView(); };
 const toggle=()=>g("nym").hidden=g("day").value!==DAY;
 window.nyLoad=text=>{ items=[]; setTimeout(toggle,0); return text.replace(MARK_,(m,k)=>{ items.push(m); return "⟦"+k+" "+items.length+"⟧"; }); };
 window.nyPack=text=>text.replace(/⟦(?:photo|voice) (\d+)⟧/g,(m,n)=>items[n-1]||m);
 g("day").addEventListener("input",toggle);
 g("edit").addEventListener("reset",()=>setTimeout(toggle,0));
 const read=blob=>new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=no; r.readAsDataURL(blob); });
-function put(kind,data){ items.push("⟦"+kind+":"+data+"⟧"); const t=g("body"); t.setRangeText("\n⟦"+kind+" "+items.length+"⟧\n",t.selectionStart,t.selectionEnd,"end"); g("note").textContent="Added. Press Save letter to keep it."; }
+function put(kind,data){ items.push("⟦"+kind+":"+data+"⟧"); const t=g("body"); t.setRangeText("\n⟦"+kind+" "+items.length+"⟧\n",t.selectionStart,t.selectionEnd,"end"); preview(); g("note").textContent="Added. Press Save letter to keep it."; }
 g("nyp").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const u=URL.createObjectURL(f), i=new Image(); i.src=u; await i.decode();
   const k=Math.min(1,1400/Math.max(i.width,i.height)), c=document.createElement("canvas"); c.width=Math.round(i.width*k); c.height=Math.round(i.height*k); c.getContext("2d").drawImage(i,0,0,c.width,c.height); URL.revokeObjectURL(u);
   put("photo",c.toDataURL("image/jpeg",.8)); }catch{ g("note").textContent="That photo couldn’t be read."; } e.target.value=""; };
@@ -543,7 +587,7 @@ function item(l, admin){
   if(admin){
     const e=document.createElement("button"), x=document.createElement("button");
     e.textContent="Edit"; x.textContent="Delete"; x.className="quiet";
-    e.onclick=()=>{ editing=l.day; $("note").textContent="Editing the letter for "+l.day; $("day").value=l.day; $("body").value=nyLoad(l.body); $("edit").scrollIntoView(); };
+    e.onclick=()=>{ editing=l.day; $("note").textContent="Editing the letter for "+l.day; $("day").value=l.day; $("body").value=nyLoad(l.body); $("body").dispatchEvent(new Event("input")); $("edit").scrollIntoView(); };
     x.onclick=async()=>{ if(x.textContent==="Delete"){x.textContent="Tap again to delete";return;}
       const {error}=await db.from("letters").delete().eq("day",l.day);
       $("note").textContent=error?error.message:"Deleted."; show(); };
